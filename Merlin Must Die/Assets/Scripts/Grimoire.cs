@@ -1,9 +1,10 @@
-using System.Collections.Generic;
 using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using Unity.VisualScripting;
 
 /// <summary>
 /// Grimoire Class
@@ -13,14 +14,6 @@ using Unity.VisualScripting;
 /// </summary>
 public class Grimoire : MonoBehaviour
 {
-    public enum Direction
-    {
-        Up,
-        Down,
-        Left,
-        Right
-    }
-
 
     // TODO: MOVE THESE TO A SCRIPTABLE OBJECT
     private List<Spell> _allSpells;
@@ -48,7 +41,7 @@ public class Grimoire : MonoBehaviour
     /// <summary>
     /// Current sequence of inputs the player has entered
     /// </summary>
-    private List<Direction> _playerInputSequence = new List<Direction>();
+    private List<Globals.Direction> _playerInputSequence = new List<Globals.Direction>();
 
     /// <summary>
     /// The current player in the scene
@@ -62,6 +55,9 @@ public class Grimoire : MonoBehaviour
     private HorizontalLayoutGroup _spellIconArea;
     [SerializeField]
     private GameObject _spellInputIcon;
+
+    // 4 icons that refer to the 4 cardinal direction arrows.
+    // Used to instantiate arrow icons in the grimoire according to spell codes.
     [SerializeField]
     private List<GameObject> _arrowIcons;
     [SerializeField]
@@ -119,10 +115,11 @@ public class Grimoire : MonoBehaviour
 
     void Update()
     {
+        GrimoireArrowCooldown();
         UpdateComboTimer();
 
         //Update cooldown bar UI
-        for(int i = 0; i < _instantiatedActiveSpells.Count; i++)
+        for (int i = 0; i < _instantiatedActiveSpells.Count; i++)
         {
             _cooldownUI.UpdateSpellBar(i, _instantiatedActiveSpells[i].CooldownPercent);
         }
@@ -144,7 +141,10 @@ public class Grimoire : MonoBehaviour
         }
 
         if (_preparedSpell && _preparedSpell.OnCooldown)
+        {
             _spellBlockedIcon.enabled = true;
+        }
+            
         else
             _spellBlockedIcon.enabled = false;
     }
@@ -168,21 +168,21 @@ public class Grimoire : MonoBehaviour
             spellSprites.Add(activeSpells[i].gameObject);
 
             // Spell Code icons
-            List<Direction> activeSpellCode = activeSpells[i].spellCode;
+            List<Globals.Direction> activeSpellCode = activeSpells[i].spellCode;
             for (int j = 0; j < activeSpellCode.Count; j++)
             {
                 switch (activeSpellCode[j])
                 {
-                    case Direction.Up:
+                    case Globals.Direction.Up:
                         spellSprites.Add(_arrowIcons[0]);
                         break;
-                    case Direction.Down:
+                    case Globals.Direction.Down:
                         spellSprites.Add(_arrowIcons[1]);
                         break;
-                    case Direction.Left:
+                    case Globals.Direction.Left:
                         spellSprites.Add(_arrowIcons[2]);
                         break;
-                    case Direction.Right:
+                    case Globals.Direction.Right:
                         spellSprites.Add(_arrowIcons[3]);
                         break;
                 }
@@ -201,14 +201,9 @@ public class Grimoire : MonoBehaviour
             UnityEngine.UI.LayoutElement spellUILayout = spellUI.AddComponent<UnityEngine.UI.LayoutElement>();
 
             spellUI.transform.SetParent(grimoireContents.transform, false); 
-            //spellUILayout.preferredWidth = 45;
-            //spellUILayout.preferredHeight = 45;
             spellUILayout.minHeight = 45;
-            //spellUILayout.minWidth = 45;
 
             // Spell List contains all icons within a spell (name icon + directions)
-            //GameObject spellBlock = new GameObject("SpellUI" + i, typeof()
-
             GameObject spellList = new GameObject("SpellList" + i, typeof(UnityEngine.UI.HorizontalLayoutGroup));
             UnityEngine.UI.HorizontalLayoutGroup xLayout = spellList.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             xLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -217,6 +212,14 @@ public class Grimoire : MonoBehaviour
             xLayout.childForceExpandWidth = false;
             xLayout.childForceExpandHeight = false;
             xLayout.spacing = 20;
+
+            // Centering icons on cooldown bars
+            RectTransform spellListRect = spellList.GetComponent<RectTransform>();
+            spellListRect.anchorMin = new Vector2(0, 0.5f);
+            spellListRect.anchorMax = new Vector2(0, 0.5f);
+            spellListRect.pivot = new Vector2(0, 0.5f);
+            xLayout.padding.left = 30;
+
             spellList.transform.SetParent(spellUI.transform, false);
 
             // Puts all icons in the spell list component
@@ -228,7 +231,7 @@ public class Grimoire : MonoBehaviour
                 iconSprite.transform.SetParent(spellList.transform);
                 Image grimoireSprite = iconSprite.AddComponent<Image>();
                 UnityEngine.UI.LayoutElement layout = iconSprite.AddComponent<UnityEngine.UI.LayoutElement>();
-                layout.preferredWidth = 45;
+                //layout.preferredWidth = 45;
                 layout.preferredHeight = 45;
                 layout.minHeight = 45;
                 layout.minWidth = 45;
@@ -240,7 +243,6 @@ public class Grimoire : MonoBehaviour
                     iconSprite.name = activeSpells[i].SpellName + " Grimoire Icon"; //Change name for future particle check
                     _createdSpellIcons.Add(iconSprite);
                 }
-
                 // All other icons (directional inputs)
                 else
                 {
@@ -272,7 +274,7 @@ public class Grimoire : MonoBehaviour
     /// Updates the player input sequence with the new input and checks for matches with active spell codes
     /// </summary>
     /// <param name="input">The direction of the new input</param>
-    public void ProcessInput(Direction input)
+    public void ProcessInput(Globals.Direction input)
     {
         if (_playerInputSequence.Count == _maxSpellLength + 1)
         {
@@ -280,7 +282,7 @@ public class Grimoire : MonoBehaviour
         }
 
         //Will only read input if a spell is not prepared
-        if (!_preparedSpell)
+        if (!_preparedSpell && _player.HasGear)
         {
             // Makes the input icons appear above the player's head when a spell is not prepared
             _playerInputSequence.Add(input);
@@ -386,7 +388,7 @@ public class Grimoire : MonoBehaviour
     private void DebugInputString()
     {
         string output = "Input: ";
-        foreach (Direction input in _playerInputSequence)
+        foreach (Globals.Direction input in _playerInputSequence)
         {
             output += input + ", ";
         }
@@ -403,6 +405,10 @@ public class Grimoire : MonoBehaviour
             Destroy(_activeIndicatorParticles);
 
         _preparedSpell = spell;
+
+        // Activate custom spell preperation logic based on crosshair
+        _player.ChangeCrosshair(spell);
+
 
         //Loop through the list of spell icons and check if they match the spell being prepared
         //If they do, instantiate the prepared spell particles at that position
@@ -471,7 +477,7 @@ public class Grimoire : MonoBehaviour
     /// Determines the direction of the spell icon arrow based on the current input
     /// </summary>
     /// <param name="input"></param>
-    public void HandleSpellInputIcon(Direction input)
+    public void HandleSpellInputIcon(Globals.Direction input)
     {
         if (_spellInputIcon.transform.parent.childCount <= _maxSpellLength)
         {
@@ -488,19 +494,91 @@ public class Grimoire : MonoBehaviour
             // assuming these are in order -- check later
             switch (input)
             {
-                case Direction.Up:
+                case Globals.Direction.Up:
                     _arrowIcons[0].SetActive(true);
                     break;
-                case Direction.Down:
+                case Globals.Direction.Down:
                     _arrowIcons[1].SetActive(true);
                     break;
-                case Direction.Left:
+                case Globals.Direction.Left:
                     _arrowIcons[2].SetActive(true);
                     break;
-                case Direction.Right:
+                case Globals.Direction.Right:
                     _arrowIcons[3].SetActive(true);
                     break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Gets the grimoire arrows for the prepared spell
+    /// </summary>
+    public List<GameObject> GetCooldownArrows()
+    {
+        // Get all spells currently on cooldown
+        List<Spell> spellsOnCooldown = new List<Spell>();
+        for (int i = 0; i < _instantiatedActiveSpells.Count; i++)
+        {
+            //Debug.Log(_instantiatedActiveSpells[i].OnCooldown);
+
+            // Darken the arrows for spells on cooldown, and reset arrow icons
+            // for those that aren't on cooldown
+            if (_instantiatedActiveSpells[i].OnCooldown)
+            {
+                spellsOnCooldown.Add(_instantiatedActiveSpells[i]);
+            }
+            else
+            {
+                ResetArrowCooldowns(_instantiatedActiveSpells[i]);
+            }
+        }
+
+        List<GameObject> spellCooldownIcons = new List<GameObject>();
+        for (int i = 0; i < spellsOnCooldown.Count; i++)
+        {
+            GameObject spellCooldownUI = grimoireContents.transform.
+                Find(spellsOnCooldown[i].SpellName + "UI").GetChild(1).gameObject;
+            int spellChildCount = spellCooldownUI.transform.childCount;
+
+            // ***skips*** the first icon because it's a spell icon not the arrows
+            for (int j = 1; j < spellChildCount; j++)
+            {
+                // gets each arrow icon and adds to list
+                spellCooldownIcons.Add(spellCooldownUI.transform.GetChild(j).gameObject);
+            }
+            
+        }
+        return spellCooldownIcons;
+    }
+
+    /// <summary>
+    /// Darkens all of the arrow icons for spells on cooldown in the grimoire
+    /// </summary>
+    public void GrimoireArrowCooldown()
+    {
+        List<GameObject> cooldownArrows = GetCooldownArrows();
+        for (int i = 0; i < cooldownArrows.Count; i++)
+        {
+            cooldownArrows[i].GetComponent<Image>().color =
+                new Color(0.6001088f, 0.563325f, 0.6679245f);
+        }
+    }
+
+    /// <summary>
+    /// Resets the grimoire UI for the arrow icons when they are *not* on cooldown
+    /// </summary>
+    /// <param name="spellToReset">The spell found in the grimoire to reset</param>
+    public void ResetArrowCooldowns(Spell spellToReset)
+    {
+        GameObject spellCooldownUI = grimoireContents.transform.
+                Find(spellToReset.SpellName + "UI").GetChild(1).gameObject;
+        int spellChildCount = spellCooldownUI.transform.childCount;
+
+        // ***skips*** the first icon because it's a spell icon not the arrows
+        for (int j = 1; j < spellChildCount; j++)
+        {
+            // gets each arrow icon and adds to list
+            spellCooldownUI.transform.GetChild(j).gameObject.GetComponent<Image>().color = Color.white;
         }
     }
 
@@ -559,33 +637,33 @@ public class Grimoire : MonoBehaviour
     #region Input Methods
     public void OnPrepareSpellUp(InputAction.CallbackContext context)
     {
-        if (context.performed && _player.HasGear)
+        if (context.performed)
         {
-            ProcessInput(Direction.Up);
+            ProcessInput(Globals.Direction.Up);
         }
     }
 
     public void OnPrepareSpellDown(InputAction.CallbackContext context)
     {
-        if (context.performed && _player.HasGear)
+        if (context.performed)
         {
-            ProcessInput(Direction.Down);
+            ProcessInput(Globals.Direction.Down);
         }
     }
 
     public void OnPrepareSpellLeft(InputAction.CallbackContext context)
     {
-        if (context.performed && _player.HasGear)
+        if (context.performed)
         {
-            ProcessInput(Direction.Left);
+            ProcessInput(Globals.Direction.Left);
         }
     }
 
     public void OnPrepareSpellRight(InputAction.CallbackContext context)
     {
-        if (context.performed && _player.HasGear)
+        if (context.performed)
         {
-            ProcessInput(Direction.Right);
+            ProcessInput(Globals.Direction.Right);
         }
     }
     #endregion

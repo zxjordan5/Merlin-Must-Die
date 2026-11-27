@@ -1,9 +1,5 @@
-using System;
 using System.Collections.Generic;
-using Unity.Properties;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 
 [System.Serializable]
 public abstract class Spell : MonoBehaviour
@@ -38,7 +34,7 @@ public abstract class Spell : MonoBehaviour
         }
     }
 
-    [SerializeField] public List<Grimoire.Direction> spellCode;
+    [SerializeField] public List<Globals.Direction> spellCode;
 
     // The spell icon in the UI
     [SerializeField] public Sprite spellIcon;
