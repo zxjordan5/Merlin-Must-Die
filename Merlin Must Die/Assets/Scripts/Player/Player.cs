@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Vector2 = UnityEngine.Vector2;
 using Vector3 = UnityEngine.Vector3;
 
@@ -64,7 +65,6 @@ public class Player : MonoBehaviour
     private HitStop _hitStop;
     #endregion
 
-    public enum Direction { Up = 0, Right = 1, Down = 2, Left = 3 }
     //***** STATE PROPERTIES *****
     #region StateProperties
     /// <summary>
@@ -99,55 +99,17 @@ public class Player : MonoBehaviour
     /// <summary>
     /// Returns the direction the player is aiming as an enumerator
     /// </summary>
-    public Direction AimDirection
+    public Globals.Direction AimDirection
     {
-        get
-        {
-            float aimAngle = AimAngle;
-            if (aimAngle < 45 || aimAngle > 315)
-            {
-                return Direction.Right;
-            }
-            else if (45 < aimAngle && aimAngle < 135)
-            {
-                return Direction.Up;
-            }
-            else if (135 < aimAngle && aimAngle < 225)
-            {
-                return Direction.Left;
-            }
-            else
-            {
-                return Direction.Down;
-            }
-        }
+        get{ return Globals.DirFromAngle(AimAngle); }
     }
 
     /// <summary>
     /// Returns the direction the player is moving as an enumerator
     /// </summary>
-    public Direction MoveDirection
+    public Globals.Direction MoveDirection
     {
-        get
-        {
-            float moveAngle = MoveAngle;
-            if (moveAngle < 45 || moveAngle > 315)
-            {
-                return Direction.Right;
-            }
-            else if (45 < moveAngle && moveAngle < 135)
-            {
-                return Direction.Up;
-            }
-            else if (135 < moveAngle && moveAngle < 225)
-            {
-                return Direction.Left;
-            }
-            else
-            {
-                return Direction.Down;
-            }
-        }
+        get{return Globals.DirFromAngle(MoveAngle);}
     }
     #endregion
 
@@ -230,7 +192,6 @@ public class Player : MonoBehaviour
     private bool _chUsePlayerVelocity = false;
     #endregion
 
-
     #endregion 
     //*** END VARIABLES ***
 
@@ -245,8 +206,10 @@ public class Player : MonoBehaviour
         _chSpriteRenderer = _crosshair.GetComponent<SpriteRenderer>();
         _crosshair.SetActive(true);
         _crosshair.transform.position = _rb.transform.position + new Vector3(0, 2, 0);
+        
         _cam = Camera.main;
     }
+
 
     //Contains animation logic
     void Update()
@@ -297,12 +260,37 @@ public class Player : MonoBehaviour
         _cam.transform.position = new Vector3(_rb.transform.position.x, _rb.transform.position.y, _rb.transform.position.z - 10);
     }
 
+    //Setup scene loaded event
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+
+    /// <summary>
+    /// Moves Morgana to the LevelStart game object when loading into a scene
+    /// </summary>
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        _cam = Camera.main;
+        _health = maxHealth;
+
+        GameObject levelStart = GameObject.Find("LevelStart");
+        if (levelStart)
+        {
+            transform.position = levelStart.transform.position;
+        }
+    }
+
     /// <summary>
     /// Called every frame in fixed update, moves rigidbody.
     /// </summary>
     private void CalculateMovement()
     {
-
         if (_gpMoving)
         {
             _targetDirection = Gamepad.current.leftStick.value;
@@ -333,7 +321,7 @@ public class Player : MonoBehaviour
         if (_gpAiming)
         {
             _gpPos = new Vector3(Gamepad.current.rightStick.value.x, Gamepad.current.rightStick.value.y, 0).normalized * 2;
-            _aimDirRaw = _gpPos;
+            _aimDirRaw = _gpPos;   
         }
         // Kb/M aiming
         else if (_kbAiming && InputManager.CurrentDevice == InputManager.ControlScheme.Keyboard)
@@ -343,6 +331,8 @@ public class Player : MonoBehaviour
         }
     }
 
+    //******** CROSSHAIR METHODS ********
+    #region Crosshair
     /// <summary>
     /// Updates crosshair position based on the current crosshair state
     /// </summary>
@@ -400,6 +390,7 @@ public class Player : MonoBehaviour
         _crosshairState = CrosshairState.Default;
         _chSpriteRenderer.sprite = _defaultCrosshairSprite;
     }
+    #endregion
 
     /// <summary>
     /// Player logic for spell casting
@@ -470,7 +461,7 @@ public class Player : MonoBehaviour
     public void Dash(float dashSpeed, float dashTime)
     {
         _speedMult = dashSpeed;
-        _dashTarget = _crosshair.transform.localPosition;
+        _dashTarget = AimDirNorm * 3;
         _targetVelocity = _dashTarget * maxSpeed * _speedMult;
         _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 15);
         if (!_dashing)
