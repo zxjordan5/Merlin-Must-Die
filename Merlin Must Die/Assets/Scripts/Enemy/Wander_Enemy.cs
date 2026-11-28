@@ -1,8 +1,5 @@
 using System;
-using Unity.Properties;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Events;
 using Random = UnityEngine.Random;
 
 [System.Serializable]
@@ -238,6 +235,7 @@ public abstract class Wander_Enemy : MonoBehaviour
                 else
                 {
                     // Wet status doesn't exist, add the component to this game object
+                    ClearStatusEffects();
                     gameObject.AddComponent<Wet>();
                 }
                 #endregion
@@ -258,6 +256,7 @@ public abstract class Wander_Enemy : MonoBehaviour
                     }
                     else
                     {
+                        ClearStatusEffects();
                         gameObject.AddComponent<Shocked>();
                     }
                 }
@@ -320,6 +319,18 @@ public abstract class Wander_Enemy : MonoBehaviour
     {
         _isTakingDamageOverTime = false;
         _timeSinceDamageOverTimeTick = 0.0f;
+    }
+
+    /// <summary>
+    /// Deletes all status effect components off of the GameObject
+    /// </summary>
+    protected void ClearStatusEffects()
+    {
+        StatusEffect[] statusEffects = gameObject.GetComponents<StatusEffect>();
+        foreach (StatusEffect s in statusEffects)
+        {
+            s.DestroyStatusEffect();
+        }
     }
 
     /// <summary>
