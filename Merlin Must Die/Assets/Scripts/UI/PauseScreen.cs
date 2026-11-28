@@ -1,27 +1,23 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// When player presses the pause button, the pause screen is opened and stops game time
 /// </summary>
-public class PauseScreen : MonoBehaviour
+public class PauseScreen : GameManager
 {
-    // Whether or not the game is paused. Pauses when the player presses the pause screen
-    // (see documentation for the specific key)
-    public bool isPaused;
-
     // The button for pausing the game
     private InputAction activatePauseAction;
 
     // Needs access to attack input scheme to pause it
-    private InputAction attackAction;
+    private InputActionMap playerActions;
 
     void Start()
     {
         this.gameObject.transform.localScale = new Vector3();
-        isPaused = false;
-        activatePauseAction = InputSystem.actions.FindAction("Pause");
-        attackAction = InputSystem.actions.FindAction("Attack");
+        activatePauseAction = InputManager.Instance.currentActionMap.FindAction("Pause");
+        playerActions = InputManager.Instance.currentActionMap;
     }
 
     void Update()
@@ -38,20 +34,20 @@ public class PauseScreen : MonoBehaviour
     /// </summary>
     private void PauseGame()
     {
-        isPaused = !isPaused;
-        if (isPaused)
+        GameManager.Paused = !GameManager.Paused;
+        if (GameManager.Paused)
         {
             // Pauses and activates the pause screen
             Time.timeScale = 0;
             this.gameObject.transform.localScale = new Vector3(1, 1, 1);
-            attackAction.Disable();
+            playerActions.Disable();
         }
         else
         {
             // Unpauses and deactivates the pause screen
             Time.timeScale = 1;
             this.gameObject.transform.localScale = new Vector3();
-            attackAction.Enable();
+            playerActions.Enable();
         }
         activatePauseAction.Enable();
     }
