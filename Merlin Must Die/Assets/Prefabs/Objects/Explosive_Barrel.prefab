@@ -9,6 +9,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1085648007987290237, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
+      propertyPath: m_Color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1085648007987290237, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
+      propertyPath: m_Color.g
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1085648007987290237, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 2e2e5bf8fefb5a02292862fe3ee5ac0e, type: 2}
@@ -34,11 +42,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7782549254964497721, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.7473958
+      value: 1.29
       objectReference: {fileID: 0}
     - target: {fileID: 7782549254964497721, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.7053709
+      value: 1.32
       objectReference: {fileID: 0}
     - target: {fileID: 7782549254964497721, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
       propertyPath: m_LocalPosition.z
@@ -81,6 +89,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6801440715899116504, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5815172661837109366}
+    - targetCorrespondingSourceObject: {fileID: 6801440715899116504, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 114742768494561798}
   m_SourcePrefab: {fileID: 100100000, guid: 22293b9a0c46a0ee7b5fe43cb2e768ae, type: 3}
 --- !u!1 &505202468557402177 stripped
 GameObject:
@@ -100,3 +111,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveBarrel
   explosion: {fileID: 237792204879351509, guid: fc268289ce28b571ca9528ddfb9b218b, type: 3}
+  igniteSound: {fileID: 8300000, guid: dd09545f793fc7e459d3d35665e12843, type: 3}
+--- !u!114 &114742768494561798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505202468557402177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c9576f452edc23459bd519726fb8a71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFlash
+  tagsToCheck: []
+  flashDecaySpeed: 15
+  timesToFlash: 3

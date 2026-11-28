@@ -89,15 +89,15 @@ public class SpriteFlash : MonoBehaviour
             renderer.SetPropertyBlock(_propertyBlock);
         }
     }
-    
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         int tagsFound = 0;
-        foreach (string tag in tagsToCheck)
+        foreach (string s in tagsToCheck)
         {
-            if (!other.CompareTag(tag))
+            if (!other.CompareTag(s))
             {
-                return;
+                continue;
             }
             tagsFound++;
         }
