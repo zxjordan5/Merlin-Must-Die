@@ -258,6 +258,7 @@ GameObject:
   - component: {fileID: 5807021205877339200}
   - component: {fileID: 657785423893778582}
   - component: {fileID: 4941905813826128193}
+  - component: {fileID: -6777497505002643175}
   m_Layer: 0
   m_Name: Golem
   m_TagString: Enemy
@@ -309,7 +310,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 1ac4126ffa47f5d4fa7ce3be6eb8ce03, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -430,6 +431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Golem
   _rb: {fileID: 5807021205877339200}
   damageOverTimeWindow: 1
+  _moveSpeedMult: 1
   _health: 4
   detectionRadius: 5
   aimTime: 1
@@ -465,6 +467,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-6777497505002643175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6149349492107638955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c9576f452edc23459bd519726fb8a71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFlash
+  tagsToCheck:
+  - DamageSpell
+  flashDecaySpeed: 10
+  timesToFlash: 1
 --- !u!1 &8403343521085230813
 GameObject:
   m_ObjectHideFlags: 0

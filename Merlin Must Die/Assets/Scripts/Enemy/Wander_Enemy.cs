@@ -80,7 +80,7 @@ public abstract class Wander_Enemy : MonoBehaviour
     }
 
     //Check for player after awake to allow for the player to load in across scenes
-    private void Start()
+    protected virtual void Start()
     {
         _player = GameManager.Player;
     }
