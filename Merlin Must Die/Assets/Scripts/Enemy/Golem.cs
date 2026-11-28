@@ -52,7 +52,7 @@ public class Golem : Wander_Enemy
     /// </summary>
     private bool _rocksActive = false;
 
-    public enum State{ Sleeping = 0, Attacking = 1, Aiming = 2, Shooting = 3, Slamming = 4, Dead = 5 }
+    public enum State{ Sleeping = 0, Waking = 1, Attacking = 2, Aiming = 3, Shooting = 4, Slamming = 5, Dead = 6 }
     public State CurrentState { get; private set; } = State.Sleeping;
     public bool Moving { get { return (CurrentState == State.Attacking); } }
     public bool Damaged { get { return _health < _initialHealth / 2; } }
@@ -60,6 +60,7 @@ public class Golem : Wander_Enemy
     [SerializeField] private int _state = 0;
 
     // Animation fields 
+    private int _animStateID = Animator.StringToHash("State");
     private int _animMoveDirID = Animator.StringToHash("MoveDirection");
     private int _animDamageedID = Animator.StringToHash("Damaged");
     private int _animMovingID = Animator.StringToHash("Moving");
@@ -105,8 +106,10 @@ public class Golem : Wander_Enemy
     }
     
 
-    protected void Start()
+    protected override void Start()
     {
+        base.Start();
+
         SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null && spriteRenderer.sprite != null)
         {
@@ -119,12 +122,15 @@ public class Golem : Wander_Enemy
     {
         if (CurrentState == State.Sleeping && Detection())
         {
-            CurrentState = State.Attacking;
+            StartCoroutine("WakeUp", 0.5f);
+            CurrentState = State.Waking;
         }
 
         _state = (int)CurrentState;
-        _animator.SetBool(_animMovingID, Moving);
+        _animator.SetInteger("State", _state);
         _animator.SetBool(_animDamageedID, Damaged);
+
+        _animator.SetBool(_animMovingID, Moving);
         _animator.SetFloat(_animMoveDirID, (int)Globals.DirFromAngle(MoveAngle));
     }
 
@@ -195,6 +201,19 @@ public class Golem : Wander_Enemy
 
         _splineLength = _splineDistances[SplineSampleCount];
     }
+    
+    /// <summary>
+    /// A timer for playing the wakup animation
+    /// </summary>
+    /// <param name="awakeTime">How long before the enemy should start attacking. 
+    /// Should ideally be the length of the golem-awake animation</param>
+    private IEnumerator WakeUp(float awakeTime)
+    {
+        _animator.Play("golem-awake");
+        yield return new WaitForSeconds(awakeTime);
+        CurrentState = State.Attacking;
+    }
+
 
     /// <summary>
     /// Calculates the next position for each rock rigidBody to be moved along the spline
@@ -457,6 +476,10 @@ public class Golem : Wander_Enemy
     private IEnumerator Slam()
     {
         CurrentState = State.Slamming;
+
+        _animator.Play("golem-slam"); //Animation
+        yield return new WaitForSeconds(0.2f); //Delay slam slightly after animation starts to give player reaction time
+
         // Prevent slams while this coroutine is running
         //_canSlam = false;
 
@@ -477,7 +500,6 @@ public class Golem : Wander_Enemy
         }
 
         _slamCollider.enabled = false;
-
         // Wait for cooldown to be done, and then reset state values
         yield return new WaitForSeconds(slamCooldown);
         CurrentState = State.Attacking;
