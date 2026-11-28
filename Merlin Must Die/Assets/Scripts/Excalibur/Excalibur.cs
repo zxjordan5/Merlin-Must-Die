@@ -53,12 +53,12 @@ public class Excalibur : MonoBehaviour
     public void Awake()
     {
         _excaliburBar = transform.Find("ExcaliburBar").GetComponent<Image>();
-        _player = GameManager.Player;
+        _player = FindAnyObjectByType<Player>();
 
         if(_abilityOne != null )
-            _abilityOneInstance = Instantiate(_abilityOne, transform);
+            _abilityOneInstance = Instantiate(_abilityOne, new Vector2(0, 0), Quaternion.identity);
         if(_abilityTwo != null )
-            _abilityTwoInstance = Instantiate(_abilityTwo, transform);
+            _abilityTwoInstance = Instantiate(_abilityTwo, new Vector2(0, 0), Quaternion.identity);
     }
 
     public void Update()

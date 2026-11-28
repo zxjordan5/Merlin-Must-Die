@@ -47,8 +47,7 @@ public abstract class Wander_Enemy : MonoBehaviour
     /// <summary>
     /// Movement speed multiplier. Needed for status effects
     /// </summary>
-    [SerializeField] private float _moveSpeedMult = 1f;
-    public float MoveSpeedMult { get { return _moveSpeedMult; } private set { _moveSpeedMult = value; } }
+    public float MovementSpeedMultiplier { get; private set; } = 1f;
     [SerializeField] protected int _health;
     protected int _initialHealth;
     private enum States { Wandering = 0, Attacking = 1, Paused = 2, Dead = 3 }
@@ -72,6 +71,7 @@ public abstract class Wander_Enemy : MonoBehaviour
     protected virtual void Awake()
     {
         _flash = GetComponent<Flash>();
+        _player = FindAnyObjectByType<Player>();
         _enemyCollider = GetComponent<Collider2D>();
 
         // Will be changed in child class, this just makes Detection() work
@@ -80,12 +80,6 @@ public abstract class Wander_Enemy : MonoBehaviour
         _aggroRadius = 2 * detectionRadius;
         
         SetUpDetection();
-    }
-
-    //Check for player after awake to allow for the player to load in across scenes
-    private void Start()
-    {
-        _player = GameManager.Player;
     }
 
     protected virtual void FixedUpdate()
@@ -174,14 +168,14 @@ public abstract class Wander_Enemy : MonoBehaviour
 
     protected virtual void Wander()
     {
-        _rb.linearVelocityX = (float)Random.Range(-100, 100) / 25 * MoveSpeedMult;
-        _rb.linearVelocityY = (float)Random.Range(-100, 100) / 25 * MoveSpeedMult;
+        _rb.linearVelocityX = (float)Random.Range(-100, 100) / 25 * MovementSpeedMultiplier;
+        _rb.linearVelocityY = (float)Random.Range(-100, 100) / 25 * MovementSpeedMultiplier;
         CurrentState = States.Wandering;
     }
 
     public void SetMovementSpeedMultiplier(float multiplier)
     {
-        MoveSpeedMult = Mathf.Max(0f, multiplier);
+        MovementSpeedMultiplier = Mathf.Max(0f, multiplier);
     }
 
     protected virtual bool Detection()

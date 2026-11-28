@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Grimoire Class
@@ -52,14 +51,10 @@ public class Grimoire : MonoBehaviour
     //***** UI FIELDS *****
     #region UI
     // The Spell Input GO with 4 cardinal direction arrow sprites as children
-    [Header("UI")]
     [SerializeField]
     private HorizontalLayoutGroup _spellIconArea;
     [SerializeField]
     private GameObject _spellInputIcon;
-
-    [SerializeField] private GameObject grimoireContents;
-
 
     // 4 icons that refer to the 4 cardinal direction arrows.
     // Used to instantiate arrow icons in the grimoire according to spell codes.
@@ -84,21 +79,14 @@ public class Grimoire : MonoBehaviour
     #endregion //UI END
 
     //***** COMBO FIELDS *****
-    #region Combo
     private int _comboCounter;
     private float _comboTimer;
-    /// <summary>
-    /// How long should the combo last before resetting
-    /// </summary>
-    [Header("Combos")]
-    [SerializeField] private float _comboGapTime = 1.5f;
-    [SerializeField] private float _cooldownDecreasePercentPerCombo = 1;
-    #endregion
+    private float _comboGapTime = 1.5f;
 
     //Excalibur
-    [Header("Excalibur")]
     [SerializeField] private Excalibur _excalibur;
 
+    [SerializeField] private GameObject grimoireContents;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -107,7 +95,7 @@ public class Grimoire : MonoBehaviour
         // get all spells from spell class; sort into .learned and .active
         _allSpells = new List<Spell>();
         _preparedSpell = null;
-        _player = GameManager.Player;
+        _player = FindAnyObjectByType<Player>();
 
         GetGrimoireContents();
 
@@ -154,7 +142,6 @@ public class Grimoire : MonoBehaviour
         else
             _spellBlockedIcon.enabled = false;
     }
-
 
     /// <summary>
     /// Gets all grimoire contents and displays it in the UI
@@ -229,15 +216,14 @@ public class Grimoire : MonoBehaviour
 
             spellList.transform.SetParent(spellUI.transform, false);
 
-
             // Puts all icons in the spell list component
             for (int j = 0; j < index; j++)
             {
              
                 // Defining icons as part of the layout + sizing to fit in grimoire
-                GameObject iconSprite = new GameObject("SpellSprites" + i + "_" + j);
+                GameObject iconSprite = Instantiate(new GameObject("SpellSprites" + i + "_" + j), grimoireContents.transform);
+                iconSprite.transform.SetParent(spellList.transform);
                 Image grimoireSprite = iconSprite.AddComponent<Image>();
-                iconSprite.transform.SetParent(spellList.transform.transform, false);
                 UnityEngine.UI.LayoutElement layout = iconSprite.AddComponent<UnityEngine.UI.LayoutElement>();
                 //layout.preferredWidth = 45;
                 layout.preferredHeight = 45;
@@ -265,7 +251,7 @@ public class Grimoire : MonoBehaviour
         foreach (Spell spell in activeSpells)
         {
             // Need to instantiate spells in order to track their timers
-            _instantiatedActiveSpells.Add(Instantiate(spell, transform));
+            _instantiatedActiveSpells.Add(Instantiate(spell, transform.position, Quaternion.identity));
 
             //Get the longest spell code
             if (spell.spellCode.Count > _maxSpellLength)
@@ -284,12 +270,6 @@ public class Grimoire : MonoBehaviour
     /// <param name="input">The direction of the new input</param>
     public void ProcessInput(Globals.Direction input)
     {
-        //Do not process input when in a menu
-        if (GlobalSceneManager.Instance.InMenu)
-        {
-            return;
-        }
-
         if (_playerInputSequence.Count == _maxSpellLength + 1)
         {
             ResetInputSequence();
@@ -413,11 +393,6 @@ public class Grimoire : MonoBehaviour
             Destroy(_activeIndicatorParticles);
 
         _preparedSpell = spell;
-
-        // Activate custom spell preperation logic based on crosshair
-        _player.ResetCrosshair();
-        _player.ChangeCrosshair(spell);
-
 
         //Loop through the list of spell icons and check if they match the spell being prepared
         //If they do, instantiate the prepared spell particles at that position
@@ -627,7 +602,7 @@ public class Grimoire : MonoBehaviour
         _comboTimer = 0;
         foreach(Spell spell in _instantiatedActiveSpells)
         {
-            spell.ReduceCooldownPercent(_comboCounter * _cooldownDecreasePercentPerCombo);
+            spell.ReduceCooldownPercent(_comboCounter);
         }
     }
 

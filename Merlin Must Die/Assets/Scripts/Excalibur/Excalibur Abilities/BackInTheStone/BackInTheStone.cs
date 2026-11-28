@@ -33,7 +33,7 @@ public class BackInTheStone : ExcaliburAbility
 
     private void Start()
     {
-        _player = GameManager.Player;
+        _player = FindAnyObjectByType<Player>();
         StartCoroutine(LoadDamageObjects());
     }
 
