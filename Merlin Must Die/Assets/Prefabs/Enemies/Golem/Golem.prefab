@@ -434,15 +434,16 @@ MonoBehaviour:
   _moveSpeedMult: 1
   _health: 4
   detectionRadius: 5
-  aimTime: 1
-  reloadTime: 2
-  slamColliderRadius: 1.5
-  slamTriggerRadius: 1.5
-  slamCooldown: 2
-  rockPrefab: {fileID: 7969273695205218493, guid: 2b2067618b522724297ee954aa35c9ea, type: 3}
-  slamParticles: {fileID: 8953315173316814783, guid: b1d0e0b08e5350440bc0c94761e6bce5, type: 3}
-  rockSplinePath: {fileID: 6849771595503516485}
-  initialRockAmount: 5
+  _aimTime: 1
+  _reloadTime: 2
+  _aimRadius: 4
+  _slamColliderRadius: 1
+  _slamTriggerRadius: 2
+  _slamCooldown: 2
+  _rockPrefab: {fileID: 7969273695205218493, guid: 2b2067618b522724297ee954aa35c9ea, type: 3}
+  _slamParticles: {fileID: 8953315173316814783, guid: b1d0e0b08e5350440bc0c94761e6bce5, type: 3}
+  _rockSplinePath: {fileID: 6849771595503516485}
+  _initialRockAmount: 5
   _orbitSpeed: 1
   _state: 0
 --- !u!95 &4941905813826128193
