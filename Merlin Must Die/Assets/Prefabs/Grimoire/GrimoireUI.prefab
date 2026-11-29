@@ -1722,6 +1722,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6303744967820388331, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6303744967820388331, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6303744967820388331, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6303744967820388331, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6303744967820388331, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8996163635565482098, guid: 70776328ce6f6694fa85c90cfe3a34e1, type: 3}
       propertyPath: m_Name
       value: PauseScreen
