@@ -146,6 +146,7 @@ public class Golem : Wander_Enemy
         {
             Attack();
 
+            _target = _player.transform.position;
 
             //If the golem is currently aiming at the player (_rockTarget == _defaultRockTarget), they shouldn't be moving
             if (_rockTarget == _defaultRockTarget && _rocks.Count > 0)
@@ -154,8 +155,6 @@ public class Golem : Wander_Enemy
             }
             else
             {
-                _target = _player.transform.position;
-
                 Vector2 moveVector = Vector2.Normalize(_target - (Vector2)_rb.transform.position);
                 _rb.AddForce(moveVector * MoveSpeedMult);
             }
@@ -306,6 +305,7 @@ public class Golem : Wander_Enemy
     {
         // Reset detection range to sleeping range
         _detectionCollider.radius = detectionRadius;
+        _animator.Play("golem-sleep");
         CurrentState = State.Sleeping;
         
         // Reset rocks
