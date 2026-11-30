@@ -119,6 +119,12 @@ public class LevelManager : MonoBehaviour
         Destroy(_proceedText);
     }
 
+    void OnDisable()
+    {
+        // Ensure that the text prefab is destroyed if the scene changes
+        Destroy(_proceedText);
+    }
+
     IEnumerator Wait(float delayInSeconds)
     {
         // Pauses the coroutine for the specified number of seconds
