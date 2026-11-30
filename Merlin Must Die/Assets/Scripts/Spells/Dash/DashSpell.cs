@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Numerics;
 using UnityEngine;
 
 /// <summary>
@@ -11,6 +10,7 @@ public class DashSpell : Spell
 {
     [SerializeField] private float dashSpeed;
     [SerializeField] private float dashTime;
+    private AudioSource dashSound;
 
     /// <summary>
     /// Calls dash method on player
@@ -20,12 +20,12 @@ public class DashSpell : Spell
     {
         base.Cast(player);
 
-        if (castSound == null)
+        if (dashSound == null)
         {
-            GameObject audio = GameObject.Find("Audio/Dash");
-            castSound = audio.GetComponent<AudioSource>();
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.dashCast);
+            dashSound = Instantiate(temp, transform.position, Quaternion.identity);
         }
-        castSound.Play();
+        dashSound.Play();
 
         GameObject dashObj = Instantiate(spellObj, player.transform);
         ParticleSystem dashParticles = dashObj.GetComponentInChildren<ParticleSystem>();

@@ -70,12 +70,6 @@ public class Grimoire : MonoBehaviour
     private ParticleSystem _preparedSpellParticles;
     private ParticleSystem _activeIndicatorParticles;
 
-    // Spell FX
-    [SerializeField]
-    private AudioSource _spellInputFX;
-    [SerializeField]
-    private AudioSource _spellCancelFX;
-
     private bool _collapsingIcons;
     private float _initialIconSpacing;
 
@@ -83,6 +77,11 @@ public class Grimoire : MonoBehaviour
 
 
     #endregion //UI END
+
+    // Spell FX
+    private AudioSource[] _spellInputFX;
+    private AudioSource _spellCancelFX;
+    private int _randNum;
 
     //***** COMBO FIELDS *****
     private int _comboCounter;
@@ -102,6 +101,31 @@ public class Grimoire : MonoBehaviour
         _allSpells = new List<Spell>();
         _preparedSpell = null;
         _player = FindAnyObjectByType<Player>();
+        _spellInputFX = new AudioSource[6];
+
+        #region Instantiating Spell FX
+        AudioSource temp = Resources.Load<AudioSource>(AudioManager.spellInput);
+        _spellInputFX[0] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellInput1);
+        _spellInputFX[1] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellInput2);
+        _spellInputFX[2] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellInput3);
+        _spellInputFX[3] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellInput4);
+        _spellInputFX[4] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellInput5);
+        _spellInputFX[5] = Instantiate(temp, transform.position, Quaternion.identity);
+
+        temp = Resources.Load<AudioSource>(AudioManager.spellClear);
+        _spellCancelFX = Instantiate(temp, transform.position, Quaternion.identity);
+
+        #endregion
 
         GetGrimoireContents();
 
@@ -279,6 +303,10 @@ public class Grimoire : MonoBehaviour
         if (_playerInputSequence.Count == _maxSpellLength + 1)
         {
             ResetInputSequence();
+            if (_spellCancelFX != null)
+            {
+                _spellCancelFX.Play();
+            }
         }
 
         //Will only read input if a spell is not prepared
@@ -287,13 +315,18 @@ public class Grimoire : MonoBehaviour
             // Makes the input icons appear above the player's head when a spell is not prepared
             _playerInputSequence.Add(input);
 
-            // Plays a short writing FX when a spell is input
-            _spellInputFX.Play();
-
             HandleSpellInputIcon(input);
         }
 
         CheckForMatches();
+
+        // Plays a short writing FX when a spell is input
+        _randNum = Random.Range(0, 6);
+        if (!_preparedSpell && _player.HasGear &&
+            _spellInputFX[_randNum] != null && _playerInputSequence.Count > 0)
+        {
+            _spellInputFX[_randNum].Play();
+        }
     }
 
     public void CheckForMatches()
@@ -377,9 +410,6 @@ public class Grimoire : MonoBehaviour
     {
         _playerInputSequence.Clear();
         ResetInputIconsUI();
-
-        // Whenever a spell is reset, play the cancel FX
-            _spellCancelFX.Play();
     }
 
     /// <summary>
@@ -424,6 +454,11 @@ public class Grimoire : MonoBehaviour
         }
 
         CollapseSpellIcons();
+        if (_spellCancelFX != null)
+        {
+            // Find a maigc woosh to play here
+            //_spellCancelFX.Play();
+        }
         _preparedSpellIcon.sprite = spell.spellIcon;
     }
 
@@ -457,6 +492,7 @@ public class Grimoire : MonoBehaviour
             else
             {
                 ClearPreparedSpell();
+                _spellCancelFX.Play();
             }
 
             ResetInputSequence();
@@ -471,7 +507,8 @@ public class Grimoire : MonoBehaviour
             Destroy(_activeIndicatorParticles);
     }
 
-    // === UI ===
+    // === UI METHODS ===
+    #region UI
 
     /// <summary>
     /// Determines the direction of the spell icon arrow based on the current input
@@ -604,10 +641,10 @@ public class Grimoire : MonoBehaviour
     {
         _collapsingIcons = true;
     }
+    #endregion
+    // ==================
 
-    // =============
-
-    // **** COMBO METHODS ****
+    // ==== COMBO METHODS ====
     #region Combos
     /// <summary>
     /// Increase the combo count and reset the combo cooldown
@@ -632,8 +669,9 @@ public class Grimoire : MonoBehaviour
         _comboTimer += Time.deltaTime;
     }
     #endregion
+    // =======================
 
-    // ***** INPUT METHODS *****
+    // ===== INPUT METHODS =====
     #region Input Methods
     public void OnPrepareSpellUp(InputAction.CallbackContext context)
     {
@@ -667,5 +705,5 @@ public class Grimoire : MonoBehaviour
         }
     }
     #endregion
-    // *************************
+    // =========================
 }

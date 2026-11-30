@@ -42,8 +42,6 @@ public abstract class Spell : MonoBehaviour
 
     [SerializeField] public GameObject spellObj;
 
-    [SerializeField] public AudioSource castSound;
-
     [SerializeField]
     protected string spellName = "";
 
@@ -52,7 +50,7 @@ public abstract class Spell : MonoBehaviour
         get => spellName;
     }
 
-    public void Awake()
+    public virtual void Awake()
     {
         // Off cooldown on startup
         cooldownTimer = cooldown;

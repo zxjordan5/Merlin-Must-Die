@@ -1,18 +1,29 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "LevelScenePaths", menuName = "Scriptable Objects/AudioPaths")]
+[CreateAssetMenu(fileName = "AudioManager", menuName = "Scriptable Objects/AudioPaths")]
 public class AudioManager : ScriptableObject
 {
     #region Spell Audio
-    public const string dashCast = "Assets/Audio/Spells/Dash/Dash";
-    public const string witchboltCast = "Assets/Audio/Spells/Witchbolt/Fireball";
-    public const string earthBarrierCast = "Assets/Audio/Spells/Earth_Barrier/Earth_Cast";
-    public const string earthBarrierLand = "Assets/Audio/Spells/Earth_Barrier/Earth_Land";
-    public const string tidalWaveCast = "Assets/Audio/Spells/Tidal_Wave/Uncut-Tidal-wave";
-    public const string lightningBoltCast = "Assets/Audio/Spells/Lightning_Bolt/LightningBoltCast";
+    [SerializeField]
+    public const string dashCast = "Audio/Spells/Dash/Dash";
+    public const string witchboltCast = "Audio/Spells/Witchbolt/Fireball";
+    public const string earthBarrierCast = "Audio/Spells/Earth_Barrier/Earth_Cast";
+    public const string earthBarrierLand = "Audio/Spells/Earth_Barrier/Earth_Land";
+    public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Uncut-Tidal-wave";
+    public const string lightningBoltCast = "Audio/Spells/Lightning_Bolt/LightningBoltCast";
+
     #endregion
+
     #region Player Audio
-    public const string spellInput = "Assets/Audio/Spells/Player/Spell_input";
-    public const string spellClear = "Assets/Audio/Spells/Player/Spell_Clear_2";
+
+    public const string spellInput = "Audio/Player/Inputs/Spell_Input_1_Obj";
+    public const string spellInput1 = "Audio/Player/Inputs/Spell_Input_2_Obj";
+    public const string spellInput2 = "Audio/Player/Inputs/Spell_Input_3_Obj";
+    public const string spellInput3 = "Audio/Player/Inputs/Spell_Input_4_Obj";
+    public const string spellInput4 = "Audio/Player/Inputs/Spell_Input_5_Obj";
+    public const string spellInput5 = "Audio/Player/Inputs/Spell_Input_6_Obj";
+    public const string spellClear = "Audio/Player/Spell_Clear_Obj";
+    //public const string spellCollapse
+
     #endregion
 }

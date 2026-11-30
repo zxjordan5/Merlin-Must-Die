@@ -7,6 +7,16 @@ using UnityEngine;
 [Serializable]
 public class FireballSpell : Spell
 {
+    private AudioSource fireballSound;
+
+    public override void Awake()
+    {
+        base.Awake();
+
+        AudioSource temp = Resources.Load<AudioSource>(AudioManager.witchboltCast);
+        fireballSound = Instantiate(temp, transform.position, Quaternion.identity);
+    }
+
     /// <summary>
     /// Create fireball and launch it using the projectile component
     /// </summary>
@@ -15,12 +25,10 @@ public class FireballSpell : Spell
     {
         base.Cast(player);
 
-        if (castSound == null)
+        if (fireballSound != null)
         {
-            GameObject audio = GameObject.Find("Audio/Fireball");
-            castSound = audio.GetComponent<AudioSource>();
+            fireballSound.Play();
         }
-        castSound.Play();
 
         GameObject fbObj = Instantiate(spellObj, player.transform.position, player.transform.rotation);
         Projectile fbProjectile = fbObj.GetComponent<Projectile>();
