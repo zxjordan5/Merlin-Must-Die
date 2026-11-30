@@ -37,9 +37,14 @@ public class StatusEffect : MonoBehaviour
         _elapsedTime += Time.deltaTime;
         if (_elapsedTime >= effectDuration)
         {
-            Destroy(this);
-            Destroy(_instantiatedParticleObjRef);
+            DestroyStatusEffect();
         }
+    }
+
+    public void DestroyStatusEffect()
+    {
+        Destroy(this);
+        Destroy(_instantiatedParticleObjRef);
     }
 
     /// <summary>

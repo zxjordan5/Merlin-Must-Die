@@ -341,7 +341,7 @@ public class Player : MonoBehaviour
         switch (_crosshairState)
         {
             case CrosshairState.Default:
-                _crosshair.transform.position = _aimDirRaw + (Vector2)_rb.transform.position;
+                _crosshair.transform.position = (_aimDirRaw * 1.2f) + (Vector2)_rb.transform.position;
                 break;
             case CrosshairState.MarkTrajectory:
                 float chDistance = _chBaseDistance;
@@ -530,9 +530,9 @@ public class Player : MonoBehaviour
     /// <param name="collision"></param>
     private void HandleDamageAfterCollision(Collider2D collision)
     {
-        if (_isInvincible || !collision.CompareTag("Enemy"))
+        if (_isInvincible || !(collision.CompareTag("Enemy") || collision.CompareTag("Hazard")))
         {
-            // Not an enemy? Return
+            // Not an enemy or hazard? Return
             // Also return if the player is currently invincible
             // May need to change this functionality later for damaging environmental effects
             return;
