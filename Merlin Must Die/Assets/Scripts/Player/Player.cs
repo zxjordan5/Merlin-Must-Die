@@ -341,7 +341,7 @@ public class Player : MonoBehaviour
         switch (_crosshairState)
         {
             case CrosshairState.Default:
-                _crosshair.transform.position = _aimDirRaw + (Vector2)_rb.transform.position;
+                _crosshair.transform.position = (_aimDirRaw * 1.2f) + (Vector2)_rb.transform.position;
                 break;
             case CrosshairState.MarkTrajectory:
                 float chDistance = _chBaseDistance;
