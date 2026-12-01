@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -8,11 +9,22 @@ public class LevelManager : MonoBehaviour
     [SerializeField] public GameObject enemyParent;
     //[SerializeField] public GameObject LevelEndBox;
 
+    /// <summary>
+    /// Particles that will be at the end of the level. 
+    /// Destroyed when all enemies in the level are defeated
+    /// </summary>
+    [SerializeField] private ParticleSystem fogBarrier;
+
+    /// <summary>
+    /// Fog particles that fade after a few seconds. Disables itself automatically
+    /// </summary>
+    [SerializeField] private ParticleSystem fadingFogParticles;
+
     private GameObject _grimoireUi;
     private GameObject _proceedTextPrefab;
     private GameObject _proceedText;
     private int _levelNum;
-    
+
     // ***** EVENT SETUP ***** // 
     private void OnEnable()
     {
@@ -26,10 +38,14 @@ public class LevelManager : MonoBehaviour
                 enemy.OnEnemyDeath += EnemyDeath;
             }
         }
-        
+
+        // Fog particle setup
+        fogBarrier.gameObject.SetActive(true);
+        fadingFogParticles.gameObject.SetActive(false);
+
         _grimoireUi = GameObject.Find("GrimoireUI");
         if (!_grimoireUi) { Debug.LogError("GrimoireUI not found!"); }
-        
+
         StartCoroutine(LoadUIComponents());
     }
 
@@ -41,7 +57,7 @@ public class LevelManager : MonoBehaviour
         // Reset event dependency (needed to prevent errors when replaying levels)
         enemy.OnEnemyDeath -= EnemyDeath;
         Destroy(enemy.gameObject);
-        
+
         StartCoroutine(CheckRemainingChildren());
     }
 
@@ -62,7 +78,7 @@ public class LevelManager : MonoBehaviour
                     Debug.Log("loading lv2 + " + _levelNum);
                     GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.LevelTwo);
                     break;
-                // This function is apparently called twice :)
+                    // This function is apparently called twice :)
             }
         }
 
@@ -84,7 +100,7 @@ public class LevelManager : MonoBehaviour
                 GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.MainMenuScene);
                 break;
         }
-        
+
     }
 
     IEnumerator CheckRemainingChildren()
@@ -92,13 +108,21 @@ public class LevelManager : MonoBehaviour
         // We need to wait for the end of the frame after the child has
         // been deleted because unity caches childCount until the next frame
         yield return new WaitForEndOfFrame();
-        
+
         if (enemyParent.transform.childCount == 0)
         {
             // Enemies are all defeated
+            // Spawn proceed text
             _proceedText = Instantiate(_proceedTextPrefab, _grimoireUi.transform, false);
+            TextMeshProUGUI proceedTmpComp = _proceedText.GetComponentInChildren<TextMeshProUGUI>();
+            StartCoroutine(Globals.FadeInAndFadeOutText(0.5f, 3.0f, 1.0f, proceedTmpComp));
+
             _levelNum++;
-            StartCoroutine(DestroyTextAfterWait(5.0f));
+
+            // Fade away and disable fog particles
+            fogBarrier.gameObject.SetActive(false);
+            fadingFogParticles.gameObject.SetActive(true);
+            fadingFogParticles.Play();
         }
     }
 
@@ -106,17 +130,23 @@ public class LevelManager : MonoBehaviour
     {
         AsyncOperationHandle<GameObject> handleProceedText = Addressables.LoadAssetAsync<GameObject>("ProceedTextPopup");
         yield return handleProceedText;
-        if(handleProceedText.Status == AsyncOperationStatus.Succeeded)
+        if (handleProceedText.Status == AsyncOperationStatus.Succeeded)
         {
             _proceedTextPrefab = handleProceedText.Result.gameObject;
         }
     }
-    
+
     IEnumerator DestroyTextAfterWait(float delayInSeconds)
     {
         // Pauses the coroutine for the specified number of seconds
         yield return new WaitForSeconds(delayInSeconds);
         Destroy(_proceedText);
+    }
+
+    void OnDisable()
+    {
+        // Ensure that the text prefab is destroyed if the scene changes
+        if (_proceedText) { Destroy(_proceedText); }
     }
 
     IEnumerator Wait(float delayInSeconds)

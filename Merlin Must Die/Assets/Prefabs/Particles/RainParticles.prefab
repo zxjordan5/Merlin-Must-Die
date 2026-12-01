@@ -2332,7 +2332,7 @@ GameObject:
   - component: {fileID: 6686329779695997546}
   - component: {fileID: 4441063044305225093}
   m_Layer: 0
-  m_Name: RainEffect
+  m_Name: RainParticles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

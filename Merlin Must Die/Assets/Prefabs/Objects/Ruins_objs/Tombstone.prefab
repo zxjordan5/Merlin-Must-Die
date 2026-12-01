@@ -11,8 +11,9 @@ GameObject:
   - component: {fileID: 6124574492673873749}
   - component: {fileID: 4229658177990346615}
   - component: {fileID: 2795729592189502195}
-  - component: {fileID: 4792678776037846956}
   - component: {fileID: 372088517084721540}
+  - component: {fileID: 8076850393997608411}
+  - component: {fileID: 1005840766698516544}
   m_Layer: 0
   m_Name: Tombstone
   m_TagString: Destructible
@@ -28,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4577664650527092586}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -11.09045, y: 48.0548, z: 0}
   m_LocalScale: {x: 0.6, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
@@ -61,7 +62,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 1f9041569f7850649a85460853509c9e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -112,20 +113,6 @@ MonoBehaviour:
   particleExplosionRef: {fileID: 271054424957760564, guid: 1468eeb0963ddad41909c04ad8af0aee, type: 3}
   fullHealthSprite: {fileID: 669350782128313384, guid: 77c89247a32fb3040bb6882bb544d418, type: 3}
   damagedSprite: {fileID: 1570688641246070412, guid: 77c89247a32fb3040bb6882bb544d418, type: 3}
---- !u!114 &4792678776037846956
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4577664650527092586}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7fbdf6d5e4969ac4b8ffd9b0f5a12381, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlashAndShakeOnHit
-  shakeAmount: 0.1
-  flashDuration: 0.2
 --- !u!61 &372088517084721540
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -172,3 +159,33 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.7684245, y: 0.423692}
   m_EdgeRadius: 0
+--- !u!114 &8076850393997608411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4577664650527092586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e898cac2ea302f27ac4dd7a6bd15337, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShakeOnHit
+  shakeAmount: 0.1
+--- !u!114 &1005840766698516544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4577664650527092586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c9576f452edc23459bd519726fb8a71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFlash
+  tagsToCheck:
+  - DamageSpell
+  - Hazard
+  flashDecaySpeed: 15
+  timesToFlash: 1
