@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -8,6 +9,9 @@ public class GameManager : MonoBehaviour
     public static Player Player { get; private set; }
     public static Grimoire Grimoire { get; private set; }
     public static Excalibur Excalibur { get; private set; }
+    
+    // Pause and unpause the game
+    public static bool Paused { get; set; }
 
     void Awake()
     {
@@ -19,6 +23,7 @@ public class GameManager : MonoBehaviour
             GameManager.Player = GetComponentInChildren<Player>();
             GameManager.Grimoire = GetComponentInChildren<Grimoire>();
             GameManager.Excalibur = GetComponentInChildren<Excalibur>();
+            GameManager.Paused = false;
 
             return;
         }

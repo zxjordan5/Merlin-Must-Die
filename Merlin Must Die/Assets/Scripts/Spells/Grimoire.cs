@@ -400,7 +400,7 @@ public class Grimoire : MonoBehaviour
         {
             output += input + ", ";
         }
-        Debug.Log(output);
+        //Debug.Log(output);
     }
 
     /// <summary>
