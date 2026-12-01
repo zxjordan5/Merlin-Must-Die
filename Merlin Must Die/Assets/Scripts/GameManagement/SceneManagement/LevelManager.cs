@@ -20,6 +20,11 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     [SerializeField] private ParticleSystem fadingFogParticles;
 
+    /// <summary>
+    /// Controls scene transition visuals
+    /// </summary>
+    [SerializeField] private SceneTransitionController sceneTransitionController;
+
     private GameObject _grimoireUi;
     private GameObject _proceedTextPrefab;
     private GameObject _proceedText;
@@ -47,6 +52,9 @@ public class LevelManager : MonoBehaviour
         if (!_grimoireUi) { Debug.LogError("GrimoireUI not found!"); }
 
         StartCoroutine(LoadUIComponents());
+
+        // Transition effect to "reveal" level
+        sceneTransitionController.ShouldReveal = true;
     }
 
     /// <summary>
@@ -66,6 +74,9 @@ public class LevelManager : MonoBehaviour
         // Checks if all enemys are dead before moving onto the next level
         if (enemyParent.transform.childCount == 0)
         {
+            sceneTransitionController.ShouldReveal = false;
+
+            // TODO: MOVE THIS LOGIC TO SCENE TRANSITION CONTROLLER
             switch (_levelNum)
             {
                 // 2nd level should lead to the win screen
