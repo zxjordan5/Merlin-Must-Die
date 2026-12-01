@@ -47533,6 +47533,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7242102743086187801, guid: 7bffbcadff39027429d396ea1feb5456, type: 3}
+      propertyPath: levelName
+      value: Level One
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
