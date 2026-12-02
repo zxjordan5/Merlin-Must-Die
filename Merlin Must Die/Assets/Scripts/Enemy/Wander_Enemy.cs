@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using System.Collections.Generic;
 
 [System.Serializable]
 public abstract class Wander_Enemy : MonoBehaviour
@@ -44,8 +45,19 @@ public abstract class Wander_Enemy : MonoBehaviour
     /// <summary>
     /// Movement speed multiplier. Needed for status effects
     /// </summary>
-    [SerializeField] private float _moveSpeedMult = 1f;
-    public float MoveSpeedMult { get { return _moveSpeedMult; } private set { _moveSpeedMult = value; } }
+    public float MoveSpeedMult { 
+        get 
+        {
+            float tempMult = 1;
+            foreach(float mult in _speedMultipliers)
+            {
+                tempMult *= mult;
+            }
+            return tempMult;
+        } 
+    }
+    private List<float> _speedMultipliers = new List<float>();
+
     [SerializeField] protected int _health;
     protected int _initialHealth;
     private enum States { Wandering = 0, Attacking = 1, Paused = 2, Dead = 3 }
@@ -176,9 +188,13 @@ public abstract class Wander_Enemy : MonoBehaviour
         CurrentState = States.Wandering;
     }
 
-    public void SetMovementSpeedMultiplier(float multiplier)
+    public void AddSpeedMultiplier(float multiplier)
     {
-        MoveSpeedMult = Mathf.Max(0f, multiplier);
+        _speedMultipliers.Add(multiplier);
+    }
+    public void RemoveSpeedMultiplier(float multiplier)
+    {
+        _speedMultipliers.Remove(multiplier);
     }
 
     protected virtual bool Detection()

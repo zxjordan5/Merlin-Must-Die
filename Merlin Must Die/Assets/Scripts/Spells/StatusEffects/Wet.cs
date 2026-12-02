@@ -8,8 +8,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 /// </summary>
 public class Wet : StatusEffect
 {
-    private const float MovementSpeedModifier = 0.5f;
-    private float _previousMovementSpeedMultiplier = 1f;
+    private const float MovementSpeedMultiplier = 0.5f;
     
     private void Awake()
     {
@@ -23,14 +22,13 @@ public class Wet : StatusEffect
         // Set enemy movement speed multiplication
         if (_enemy)
         {
-            _previousMovementSpeedMultiplier = _enemy.MoveSpeedMult;
-            _enemy.SetMovementSpeedMultiplier(_previousMovementSpeedMultiplier * MovementSpeedModifier);
+            _enemy.AddSpeedMultiplier(MovementSpeedMultiplier);
         }
 
         // Ensure enemy and rigidbody velocity remains consistent
         if (_enemy && _rb)
         {
-            _rb.linearVelocity *= MovementSpeedModifier;
+            _rb.linearVelocity *= MovementSpeedMultiplier;
         }
     }
 
@@ -38,7 +36,7 @@ public class Wet : StatusEffect
     {
         if (_enemy)
         {
-            _enemy.SetMovementSpeedMultiplier(_previousMovementSpeedMultiplier);
+            _enemy.RemoveSpeedMultiplier(MovementSpeedMultiplier);
         }
     }
 
