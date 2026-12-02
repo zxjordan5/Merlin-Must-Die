@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b9fb8f25578c9ada9d7535a80f82e81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightningBoltSpell
-  cooldown: 10
+  cooldown: 5
   spellCode: 0300000001000000020000000300000001000000i
   spellIcon: {fileID: -26904320642333465, guid: 4c2e11cfed3c42d499e3c3ad1061d9d7, type: 3}
   spellColor: {r: 0.9688679, g: 1, b: 0.5330188, a: 1}

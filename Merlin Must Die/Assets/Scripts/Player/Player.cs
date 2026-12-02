@@ -399,7 +399,6 @@ public class Player : MonoBehaviour
 
                 break;
         }
-        
     }
 
     /// <summary>
@@ -426,6 +425,18 @@ public class Player : MonoBehaviour
         _crosshairState = CrosshairState.Default;
         _chSpriteRenderer.sprite = _defaultCrosshairSprite;
     }
+    public void ShowCrosshair(bool showing)
+    {
+        if (showing)
+        {
+            _chSpriteRenderer.enabled = true;
+        }
+        else
+        {
+            _chSpriteRenderer.enabled = false;
+        }
+    }
+
     #endregion
 
     /// <summary>
