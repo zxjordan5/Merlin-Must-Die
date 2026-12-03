@@ -6,6 +6,7 @@ public class GlobalSceneManager : MonoBehaviour
 {
     public static GlobalSceneManager Instance { get; private set; }
     public string CurrentScene { get; private set; }
+    public string PreviousScene { get; set; }
 
     public bool InMenu { get { return CurrentScene.Contains("Menu"); } }
 
@@ -49,6 +50,7 @@ public class GlobalSceneManager : MonoBehaviour
     /// <param name="scenePath">Filepath to the scene to load</param>
     public void ChangeScene(string scenePath)
     {
+        PreviousScene = CurrentScene;
         CurrentScene = scenePath;
         SceneManager.LoadScene(scenePath);
     }

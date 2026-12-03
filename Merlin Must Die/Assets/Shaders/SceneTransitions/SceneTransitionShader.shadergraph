@@ -600,6 +600,12 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
+    "m_ObjectId": "34c4b4e152c54c5babcb591744397db6"
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
     "m_ObjectId": "3693bc54905e46fc9e93700b6ce60337",
     "m_Id": 0,
@@ -705,14 +711,14 @@
     "m_ObjectId": "4a859469502d4049a1f27ca8e0b56eb4",
     "m_Datas": [],
     "m_ActiveSubTarget": {
-        "m_Id": "642757e787de41b7ab2ed5731fa1dad0"
+        "m_Id": "34c4b4e152c54c5babcb591744397db6"
     },
     "m_AllowMaterialOverride": false,
-    "m_SurfaceType": 0,
+    "m_SurfaceType": 1,
     "m_ZTestMode": 4,
     "m_ZWriteControl": 0,
     "m_AlphaMode": 0,
-    "m_RenderFace": 2,
+    "m_RenderFace": 1,
     "m_AlphaClip": false,
     "m_CastShadows": true,
     "m_ReceiveShadows": true,
@@ -841,12 +847,6 @@
         "w": 0.0
     },
     "m_LiteralMode": false
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalSpriteUnlitSubTarget",
-    "m_ObjectId": "642757e787de41b7ab2ed5731fa1dad0"
 }
 
 {

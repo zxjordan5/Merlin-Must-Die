@@ -8,7 +8,7 @@ using UnityEngine;
 public class LevelScenePaths : ScriptableObject
 {
     public const string MainMenuScene = "Assets/Scenes/Menus/MainMenu.unity";
-    public const string GameOverScene = "Assets/Scenes/Menus/TempGameOverScene.unity";
+    public const string GameOverScene = "Assets/Scenes/Menus/GameOverScene.unity";
     public const string SettingsScene = "Assets/Scenes/Menus/Settings.unity";
     public const string LevelOne = "Assets/Scenes/Level-One.unity";
     public const string LevelTwo = "Assets/Scenes/Level-Two.unity";

@@ -20837,6 +20837,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameManager
       objectReference: {fileID: 0}
+    - target: {fileID: 1516813676694073066, guid: 7bffbcadff39027429d396ea1feb5456, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1516813676694073066, guid: 7bffbcadff39027429d396ea1feb5456, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1516813676694073066, guid: 7bffbcadff39027429d396ea1feb5456, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3625637359253682252, guid: 7bffbcadff39027429d396ea1feb5456, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.21

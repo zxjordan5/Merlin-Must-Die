@@ -60,6 +60,7 @@ public class LevelManager : MonoBehaviour
             // A game manager exists, we should retrieve the scene controller from here
             sceneTransitionController = GameManager.SceneTransitionController;
         }
+
     }
 
     /// <summary>
@@ -76,10 +77,24 @@ public class LevelManager : MonoBehaviour
 
     protected void OnTriggerEnter2D(Collider2D collision)
     {
-        // Checks if all enemys are dead before moving onto the next level
+        Debug.Log("Collided");
+        // Checks if all enemies are dead before moving onto the next level
         if (enemyParent.transform.childCount == 0)
         {
-            StartCoroutine(sceneTransitionController.TransitionScene(_levelNum));
+            // switching scenes based on what level we're in
+            // TODO: THIS SHOULD ABSOLUTELY BE CHANGED TO A BETTER SYSTEM IN THE FUTURE
+            switch(GlobalSceneManager.Instance.CurrentScene)
+            { 
+                case LevelScenePaths.LevelOne:
+                    StartCoroutine(sceneTransitionController.TransitionToScene(LevelScenePaths.LevelTwo));
+                    break;
+                case LevelScenePaths.LevelTwo:
+                    StartCoroutine(sceneTransitionController.TransitionToScene(LevelScenePaths.WinScene));
+                    break;
+                // Add any testing scenes here as needed as their own case. DO NOT PUSH TESTING SCENES TO PROD
+                default:
+                    break;
+            }
         }
 
     }

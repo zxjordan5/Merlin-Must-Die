@@ -24,7 +24,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Level-Two.unity
     guid: dbe5519a7d338754196f42eb8f61d24a
   - enabled: 1
-    path: Assets/Scenes/Menus/TempGameOverScene.unity
+    path: Assets/Scenes/Menus/GameOverScene.unity
     guid: b6bb6a7adeece094b9cb79e2698c03bf
   - enabled: 1
     path: Assets/Scenes/Menus/TempWinScreen.unity

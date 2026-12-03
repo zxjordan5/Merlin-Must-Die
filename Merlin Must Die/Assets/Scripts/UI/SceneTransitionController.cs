@@ -19,6 +19,7 @@ public class SceneTransitionController : MonoBehaviour
     {
         _image = GetComponent<Image>();
         _shouldReveal = true;
+        _transitionInProgress = false;
     }
 
     // Whenever a scene is loaded, shouldReveal is set to true
@@ -100,6 +101,7 @@ public class SceneTransitionController : MonoBehaviour
             yield return null;
         }
 
+        _transitionInProgress = false;
         GlobalSceneManager.Instance.ChangeScene(scenePath);
     }
 }
