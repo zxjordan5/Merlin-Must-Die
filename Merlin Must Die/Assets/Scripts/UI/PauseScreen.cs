@@ -60,6 +60,8 @@ public class PauseScreen : MonoBehaviour
         if (isPaused)
         {
             // Pauses and activates the pause screen
+            GameManager.Paused = true;
+            GameManager.Player.ShowCrosshair(false);
             Time.timeScale = 0;
             this.gameObject.transform.localScale = new Vector3(1, 1, 1);
             playerActions.Disable();
@@ -67,6 +69,8 @@ public class PauseScreen : MonoBehaviour
         else
         {
             // Unpauses and deactivates the pause screen
+            GameManager.Paused = false;
+            GameManager.Player.ShowCrosshair(true);
             Time.timeScale = 1;
             this.gameObject.transform.localScale = new Vector3();
             playerActions.Enable();

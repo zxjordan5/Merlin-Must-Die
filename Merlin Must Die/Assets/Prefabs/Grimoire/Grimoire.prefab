@@ -52,10 +52,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Grimoire
   activeSpells:
   - {fileID: 0}
-  grimoireTextUI: {fileID: 0}
-  spellInputIcon: {fileID: 0}
-  arrowIcons: []
+  _spellIconArea: {fileID: 0}
+  _spellInputIcon: {fileID: 0}
+  grimoireContents: {fileID: 0}
+  _arrowIcons: []
   _cooldownUI: {fileID: 0}
+  _preparedSpellIcon: {fileID: 0}
+  _spellBlockedIcon: {fileID: 0}
+  _preparedSpellParticles: {fileID: 0}
+  _comboGapTime: 2.5
+  _cooldownDecreasePercentPerCombo: 2.5
+  _excalibur: {fileID: 0}
 --- !u!222 &7434643073778803445
 CanvasRenderer:
   m_ObjectHideFlags: 0

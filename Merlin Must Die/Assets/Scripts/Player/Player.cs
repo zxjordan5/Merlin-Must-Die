@@ -151,7 +151,24 @@ public class Player : MonoBehaviour
         set => maxSpeed = value;
     }
 
-    private float _speedMult = 1f; //Should be reset to 1 always
+    /// <summary>
+    /// How slidey is Morgana - higher numbers make her velocity more consistent but slow faster.
+    /// </summary>
+    [SerializeField] private float _steerForce = 2f;
+
+    public float SpeedMult { 
+        get 
+        {
+            float tempMult = 1;
+            foreach(float mult in _speedMultipliers)
+            {
+                tempMult *= mult;
+            }
+            return tempMult;
+        } 
+    }
+    
+    private List<float> _speedMultipliers = new List<float>();
 
     private Vector3 _mousePos;
     private Vector3 _gpPos;
@@ -255,6 +272,15 @@ public class Player : MonoBehaviour
         {
             _rb.linearVelocity *= new Vector2(0.8f,0.8f);
         }
+        // Clamps the players speed to their max speed multiplied by their speed multliplier if they are being slowed
+        // Dashing is slowed as well but removes the limit of the speed multiplier
+        if(SpeedMult < 0.99) 
+        {
+            if(!_dashing)
+                _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSpeed * SpeedMult);
+            else
+                _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSpeed);
+        }
 
         // Keeps the camera centered on the player
         _cam.transform.position = new Vector3(_rb.transform.position.x, _rb.transform.position.y, _rb.transform.position.z - 10);
@@ -293,9 +319,9 @@ public class Player : MonoBehaviour
     {
         if (_gpMoving)
         {
-            _targetDirection = Gamepad.current.leftStick.value;
-            _targetVelocity = _targetDirection * maxSpeed;
-            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 2);
+            _targetDirection = Gamepad.current.leftStick.value; 
+            _targetVelocity = _targetDirection * maxSpeed * SpeedMult;
+            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * _steerForce);
 
             //Autoaim when not moving on controller
             if (!_gpAiming)
@@ -303,13 +329,14 @@ public class Player : MonoBehaviour
                 _gpPos = new Vector3(Gamepad.current.leftStick.value.x, Gamepad.current.leftStick.value.y, 0).normalized * 2;
                 _aimDirRaw = _gpPos;
             }
+            
         }
         // Kb/M movement
         else if (_kbMoving)
         {
             _targetDirection = (Mouse.current.position.ReadValue() - new Vector2(Screen.width / 2, Screen.height / 2)).normalized;
-            _targetVelocity = _targetDirection * maxSpeed;
-            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 2);
+            _targetVelocity = _targetDirection * maxSpeed * SpeedMult;
+            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * _steerForce);
         }
     }
 
@@ -329,6 +356,15 @@ public class Player : MonoBehaviour
             _mousePos = (Mouse.current.position.ReadValue() - new Vector2(Screen.width / 2, Screen.height / 2)).normalized * 2;
             _aimDirRaw = _mousePos;
         }
+    }
+
+    public void AddSpeedMultiplier(float mult)
+    {
+        _speedMultipliers.Add(mult);
+    }
+    public void RemoveSpeedMultiplier(float mult)
+    {
+        _speedMultipliers.Remove(mult);
     }
 
     //******** CROSSHAIR METHODS ********
@@ -363,7 +399,6 @@ public class Player : MonoBehaviour
 
                 break;
         }
-        
     }
 
     /// <summary>
@@ -390,6 +425,18 @@ public class Player : MonoBehaviour
         _crosshairState = CrosshairState.Default;
         _chSpriteRenderer.sprite = _defaultCrosshairSprite;
     }
+    public void ShowCrosshair(bool showing)
+    {
+        if (showing)
+        {
+            _chSpriteRenderer.enabled = true;
+        }
+        else
+        {
+            _chSpriteRenderer.enabled = false;
+        }
+    }
+
     #endregion
 
     /// <summary>
@@ -460,9 +507,8 @@ public class Player : MonoBehaviour
     }
     public void Dash(float dashSpeed, float dashTime)
     {
-        _speedMult = dashSpeed;
         _dashTarget = AimDirNorm * 3;
-        _targetVelocity = _dashTarget * maxSpeed * _speedMult;
+        _targetVelocity = _dashTarget * maxSpeed * dashSpeed;
         _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 15);
         if (!_dashing)
         {
@@ -474,7 +520,6 @@ public class Player : MonoBehaviour
         _dashing = true;
         yield return new WaitForSeconds(dashTime);
         _dashing = false;
-        _speedMult = 1;
     }
     #endregion
 
