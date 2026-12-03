@@ -176764,8 +176764,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62464340d162471489c5919502f5ab2f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  sceneLevelManager: {fileID: 0}
-  transitionSpeed: 1
+  revealSpeed: 2
+  fadeOutSpeed: 0.5
 --- !u!1001 &1935355273
 PrefabInstance:
   m_ObjectHideFlags: 0

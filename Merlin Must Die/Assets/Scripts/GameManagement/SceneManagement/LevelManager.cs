@@ -53,7 +53,7 @@ public class LevelManager : MonoBehaviour
 
         StartCoroutine(LoadUIComponents());
 
-        // Transition effect to "reveal" level
+        // Transition effect state boolean
         sceneTransitionController.ShouldReveal = true;
     }
 
@@ -74,23 +74,7 @@ public class LevelManager : MonoBehaviour
         // Checks if all enemys are dead before moving onto the next level
         if (enemyParent.transform.childCount == 0)
         {
-            sceneTransitionController.ShouldReveal = false;
-
-            // TODO: MOVE THIS LOGIC TO SCENE TRANSITION CONTROLLER
-            switch (_levelNum)
-            {
-                // 2nd level should lead to the win screen
-                case 2:
-                    Debug.Log("loading win + " + _levelNum);
-                    GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.WinScene);
-                    break;
-                // 2nd level is the default
-                default:
-                    Debug.Log("loading lv2 + " + _levelNum);
-                    GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.LevelTwo);
-                    break;
-                    // This function is apparently called twice :)
-            }
+            sceneTransitionController.TransitionScene(_levelNum);
         }
 
     }
