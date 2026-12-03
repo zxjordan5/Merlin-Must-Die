@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class WitchboltSpell : Spell
 {
+    private AudioSource witchboltSound;
+
     /// <summary>
     /// Create witchbolt and launch it using the projectile component
     /// </summary>
@@ -9,6 +11,13 @@ public class WitchboltSpell : Spell
     public override void Cast(Player player)
     {
         base.Cast(player);
+
+        if (witchboltSound == null)
+        {
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.witchboltCast);
+            witchboltSound = Instantiate(temp, transform.position, Quaternion.identity);
+        }
+        witchboltSound.Play();
 
         // TODO: We will want to eventually add code to align rotation of sprite with movement direction
 

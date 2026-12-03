@@ -51,9 +51,9 @@ public class EarthBarrierObject : SpellObject
   
 
     [Header("Sounds & Effects")]
-    [SerializeField] protected AudioClip landSound;
+    protected AudioSource landSound;
     [SerializeField] protected ParticleSystem landingParticles;
-    [SerializeField] protected AudioClip splashSound;
+    protected AudioSource splashSound;
     [SerializeField] protected ParticleSystem splashParticles;
 
 
@@ -156,12 +156,22 @@ public class EarthBarrierObject : SpellObject
 
         if (!_overWater)
         {
-            AudioSource.PlayClipAtPoint(landSound, transform.position);
+            if (landSound == null)
+            {
+                AudioSource temp = Resources.Load<AudioSource>(AudioManager.earthBarrierLand);
+                landSound = Instantiate(temp, transform.position, Quaternion.identity);
+            }
+            landSound.Play();
             Instantiate(landingParticles, transform.position, transform.rotation);
         }
         else
         {
-            AudioSource.PlayClipAtPoint(splashSound, transform.position);
+            if (splashSound == null)
+            {
+                AudioSource temp = Resources.Load<AudioSource>(AudioManager.earthBarrierSplash);
+                splashSound = Instantiate(temp, transform.position, Quaternion.identity);
+            }
+            splashSound.Play();
             Instantiate(splashParticles, transform.position, transform.rotation);
         }
 

@@ -6,9 +6,10 @@ public class AudioManager : ScriptableObject
     #region Spell Audio
     [SerializeField]
     public const string dashCast = "Audio/Spells/Dash/Dash";
-    public const string witchboltCast = "Audio/Spells/Witchbolt/Fireball";
-    public const string earthBarrierCast = "Audio/Spells/Earth_Barrier/Earth_Cast";
+    public const string witchboltCast = "Audio/Spells/Witchbolt/Better_Fireball";
+    public const string earthBarrierCast = "Audio/Spells/Earth_Barrier/Slower_Earth_Cast";
     public const string earthBarrierLand = "Audio/Spells/Earth_Barrier/Earth_Land";
+    public const string earthBarrierSplash = "Audio/Spells/Earth_Barrier/Earth_Splash";
     public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Uncut-Tidal-wave";
     public const string lightningBoltCast = "Audio/Spells/Lightning_Bolt/LightningBoltCast";
 

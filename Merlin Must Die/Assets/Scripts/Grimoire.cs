@@ -351,6 +351,8 @@ public class Grimoire : MonoBehaviour
         if (spellMismatches >= _instantiatedActiveSpells.Count)
         {
             ResetInputSequence();
+            if (_spellCancelFX != null)
+            _spellCancelFX.Play();
         }
     }
 
@@ -491,8 +493,13 @@ public class Grimoire : MonoBehaviour
             //Prepared spell exists but is on cooldown, clear spell
             else
             {
+                // If there is an actuall spell being cleared paly the FX
+                if (_preparedSpell && _preparedSpell.OnCooldown)
+                {
+                    // Otherwise this will play on every right click
+                    _spellCancelFX.Play();
+                }
                 ClearPreparedSpell();
-                _spellCancelFX.Play();
             }
 
             ResetInputSequence();

@@ -21,7 +21,7 @@ public class EarthBarrierSpell : Spell
 
         if (earthCastSound == null)
         {
-            AudioSource temp = Resources.Load<AudioSource>(AudioManager.earthBarrierLand);
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.earthBarrierCast);
             earthCastSound = Instantiate(temp, transform.position, Quaternion.identity);
         }
         earthCastSound.Play();
