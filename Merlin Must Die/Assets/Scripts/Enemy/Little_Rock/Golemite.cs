@@ -39,7 +39,7 @@ public class Golemite : Wander_Enemy
 
         if(CurrentState != 0)
         {
-            Debug.Log((int)CurrentState);
+            //Debug.Log((int)CurrentState);
         }
             
 

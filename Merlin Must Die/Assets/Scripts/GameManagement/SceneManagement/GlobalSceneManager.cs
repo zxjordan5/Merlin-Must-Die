@@ -62,7 +62,21 @@ public class GlobalSceneManager : MonoBehaviour
     public void StartGame()
     {
         CurrentScene = LevelScenePaths.LevelOne;
-        SceneManager.LoadScene(LevelScenePaths.LevelOne);
+
+        SceneTransitionController transitionController = GameManager.SceneTransitionController;
+        if (transitionController == null)
+        {
+            transitionController = FindObjectOfType<SceneTransitionController>();
+        }
+
+        if (transitionController == null)
+        {
+            Debug.LogError("SceneTransitionController not found; loading Level One without a transition.");
+            SceneManager.LoadScene(LevelScenePaths.LevelOne);
+            return;
+        }
+
+        StartCoroutine(transitionController.TransitionToScene(LevelScenePaths.LevelOne));
     }
 
     /// <summary>

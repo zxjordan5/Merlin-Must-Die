@@ -932,6 +932,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: e5ce0c0f-c8ad-4652-b5a9-67fcabe4b370
     m_ActionName: 'PlayerInputMap/Interact[/Keyboard/f]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 58c1ac7d-12f5-41c6-ac14-fd0e7de8bd31
+    m_ActionName: 'PlayerInputMap/Pause[/Keyboard/escape]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: PlayerInputMap
