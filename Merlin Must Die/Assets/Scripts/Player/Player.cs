@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Vector2 = UnityEngine.Vector2;
 using Vector3 = UnityEngine.Vector3;
 
@@ -64,7 +65,6 @@ public class Player : MonoBehaviour
     private HitStop _hitStop;
     #endregion
 
-    public enum Direction { Up = 0, Right = 1, Down = 2, Left = 3 }
     //***** STATE PROPERTIES *****
     #region StateProperties
     /// <summary>
@@ -99,55 +99,17 @@ public class Player : MonoBehaviour
     /// <summary>
     /// Returns the direction the player is aiming as an enumerator
     /// </summary>
-    public Direction AimDirection
+    public Globals.Direction AimDirection
     {
-        get
-        {
-            float aimAngle = AimAngle;
-            if (aimAngle < 45 || aimAngle > 315)
-            {
-                return Direction.Right;
-            }
-            else if (45 < aimAngle && aimAngle < 135)
-            {
-                return Direction.Up;
-            }
-            else if (135 < aimAngle && aimAngle < 225)
-            {
-                return Direction.Left;
-            }
-            else
-            {
-                return Direction.Down;
-            }
-        }
+        get{ return Globals.DirFromAngle(AimAngle); }
     }
 
     /// <summary>
     /// Returns the direction the player is moving as an enumerator
     /// </summary>
-    public Direction MoveDirection
+    public Globals.Direction MoveDirection
     {
-        get
-        {
-            float moveAngle = MoveAngle;
-            if (moveAngle < 45 || moveAngle > 315)
-            {
-                return Direction.Right;
-            }
-            else if (45 < moveAngle && moveAngle < 135)
-            {
-                return Direction.Up;
-            }
-            else if (135 < moveAngle && moveAngle < 225)
-            {
-                return Direction.Left;
-            }
-            else
-            {
-                return Direction.Down;
-            }
-        }
+        get{return Globals.DirFromAngle(MoveAngle);}
     }
     #endregion
 
@@ -189,7 +151,24 @@ public class Player : MonoBehaviour
         set => maxSpeed = value;
     }
 
-    private float _speedMult = 1f; //Should be reset to 1 always
+    /// <summary>
+    /// How slidey is Morgana - higher numbers make her velocity more consistent but slow faster.
+    /// </summary>
+    [SerializeField] private float _steerForce = 2f;
+
+    public float SpeedMult { 
+        get 
+        {
+            float tempMult = 1;
+            foreach(float mult in _speedMultipliers)
+            {
+                tempMult *= mult;
+            }
+            return tempMult;
+        } 
+    }
+    
+    private List<float> _speedMultipliers = new List<float>();
 
     private Vector3 _mousePos;
     private Vector3 _gpPos;
@@ -230,7 +209,6 @@ public class Player : MonoBehaviour
     private bool _chUsePlayerVelocity = false;
     #endregion
 
-
     #endregion 
     //*** END VARIABLES ***
 
@@ -245,8 +223,10 @@ public class Player : MonoBehaviour
         _chSpriteRenderer = _crosshair.GetComponent<SpriteRenderer>();
         _crosshair.SetActive(true);
         _crosshair.transform.position = _rb.transform.position + new Vector3(0, 2, 0);
+        
         _cam = Camera.main;
     }
+
 
     //Contains animation logic
     void Update()
@@ -292,9 +272,44 @@ public class Player : MonoBehaviour
         {
             _rb.linearVelocity *= new Vector2(0.8f,0.8f);
         }
+        // Clamps the players speed to their max speed multiplied by their speed multliplier if they are being slowed
+        // Dashing is slowed as well but removes the limit of the speed multiplier
+        if(SpeedMult < 0.99) 
+        {
+            if(!_dashing)
+                _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSpeed * SpeedMult);
+            else
+                _rb.linearVelocity = Vector2.ClampMagnitude(_rb.linearVelocity, maxSpeed);
+        }
 
         // Keeps the camera centered on the player
         _cam.transform.position = new Vector3(_rb.transform.position.x, _rb.transform.position.y, _rb.transform.position.z - 10);
+    }
+
+    //Setup scene loaded event
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+
+    /// <summary>
+    /// Moves Morgana to the LevelStart game object when loading into a scene
+    /// </summary>
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        _cam = Camera.main;
+        _health = maxHealth;
+
+        GameObject levelStart = GameObject.Find("LevelStart");
+        if (levelStart)
+        {
+            transform.position = levelStart.transform.position;
+        }
     }
 
     /// <summary>
@@ -302,12 +317,11 @@ public class Player : MonoBehaviour
     /// </summary>
     private void CalculateMovement()
     {
-
         if (_gpMoving)
         {
-            _targetDirection = Gamepad.current.leftStick.value;
-            _targetVelocity = _targetDirection * maxSpeed;
-            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 2);
+            _targetDirection = Gamepad.current.leftStick.value; 
+            _targetVelocity = _targetDirection * maxSpeed * SpeedMult;
+            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * _steerForce);
 
             //Autoaim when not moving on controller
             if (!_gpAiming)
@@ -315,13 +329,14 @@ public class Player : MonoBehaviour
                 _gpPos = new Vector3(Gamepad.current.leftStick.value.x, Gamepad.current.leftStick.value.y, 0).normalized * 2;
                 _aimDirRaw = _gpPos;
             }
+            
         }
         // Kb/M movement
         else if (_kbMoving)
         {
             _targetDirection = (Mouse.current.position.ReadValue() - new Vector2(Screen.width / 2, Screen.height / 2)).normalized;
-            _targetVelocity = _targetDirection * maxSpeed;
-            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 2);
+            _targetVelocity = _targetDirection * maxSpeed * SpeedMult;
+            _rb.AddForce((_targetVelocity - _rb.linearVelocity) * _steerForce);
         }
     }
 
@@ -333,7 +348,7 @@ public class Player : MonoBehaviour
         if (_gpAiming)
         {
             _gpPos = new Vector3(Gamepad.current.rightStick.value.x, Gamepad.current.rightStick.value.y, 0).normalized * 2;
-            _aimDirRaw = _gpPos;
+            _aimDirRaw = _gpPos;   
         }
         // Kb/M aiming
         else if (_kbAiming && InputManager.CurrentDevice == InputManager.ControlScheme.Keyboard)
@@ -343,6 +358,17 @@ public class Player : MonoBehaviour
         }
     }
 
+    public void AddSpeedMultiplier(float mult)
+    {
+        _speedMultipliers.Add(mult);
+    }
+    public void RemoveSpeedMultiplier(float mult)
+    {
+        _speedMultipliers.Remove(mult);
+    }
+
+    //******** CROSSHAIR METHODS ********
+    #region Crosshair
     /// <summary>
     /// Updates crosshair position based on the current crosshair state
     /// </summary>
@@ -351,7 +377,7 @@ public class Player : MonoBehaviour
         switch (_crosshairState)
         {
             case CrosshairState.Default:
-                _crosshair.transform.position = _aimDirRaw + (Vector2)_rb.transform.position;
+                _crosshair.transform.position = (_aimDirRaw * 1.2f) + (Vector2)_rb.transform.position;
                 break;
             case CrosshairState.MarkTrajectory:
                 float chDistance = _chBaseDistance;
@@ -373,7 +399,6 @@ public class Player : MonoBehaviour
 
                 break;
         }
-        
     }
 
     /// <summary>
@@ -400,6 +425,19 @@ public class Player : MonoBehaviour
         _crosshairState = CrosshairState.Default;
         _chSpriteRenderer.sprite = _defaultCrosshairSprite;
     }
+    public void ShowCrosshair(bool showing)
+    {
+        if (showing)
+        {
+            _chSpriteRenderer.enabled = true;
+        }
+        else
+        {
+            _chSpriteRenderer.enabled = false;
+        }
+    }
+
+    #endregion
 
     /// <summary>
     /// Player logic for spell casting
@@ -469,9 +507,8 @@ public class Player : MonoBehaviour
     }
     public void Dash(float dashSpeed, float dashTime)
     {
-        _speedMult = dashSpeed;
-        _dashTarget = _crosshair.transform.localPosition;
-        _targetVelocity = _dashTarget * maxSpeed * _speedMult;
+        _dashTarget = AimDirNorm * 3;
+        _targetVelocity = _dashTarget * maxSpeed * dashSpeed;
         _rb.AddForce((_targetVelocity - _rb.linearVelocity) * 15);
         if (!_dashing)
         {
@@ -483,7 +520,6 @@ public class Player : MonoBehaviour
         _dashing = true;
         yield return new WaitForSeconds(dashTime);
         _dashing = false;
-        _speedMult = 1;
     }
     #endregion
 
@@ -539,9 +575,9 @@ public class Player : MonoBehaviour
     /// <param name="collision"></param>
     private void HandleDamageAfterCollision(Collider2D collision)
     {
-        if (_isInvincible || !collision.CompareTag("Enemy"))
+        if (_isInvincible || !(collision.CompareTag("Enemy") || collision.CompareTag("Hazard")))
         {
-            // Not an enemy? Return
+            // Not an enemy or hazard? Return
             // Also return if the player is currently invincible
             // May need to change this functionality later for damaging environmental effects
             return;

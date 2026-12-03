@@ -1,6 +1,5 @@
-using UnityEngine;
 using System.Collections;
-using UnityEngine.UIElements;
+using UnityEngine;
 
 public class Golemite : Wander_Enemy
 {
@@ -13,22 +12,6 @@ public class Golemite : Wander_Enemy
 
     public enum State{ Wandering = 0, Attacking = 1, Charging = 2, Rolling = 3, Dead = 4 }
     public State CurrentState { get; private set; } = State.Wandering;
-    [SerializeField] private int _state = 0;
-    public State MoveState
-    {
-        get
-        {
-            if (CurrentState == State.Charging)
-                return State.Charging;
-            if (CurrentState == State.Rolling)
-                return State.Rolling;
-
-            if (CurrentState == State.Attacking)
-                return State.Attacking;
-
-            return State.Wandering;
-        }
-    }
 
     protected override void Awake()
     {
@@ -52,16 +35,20 @@ public class Golemite : Wander_Enemy
 
     protected void Update()
     {
-        _animator.SetInteger("State", (int)MoveState);
-        
+        _animator.SetInteger("State", (int)CurrentState);
+
+        if(CurrentState != 0)
+        {
+            Debug.Log((int)CurrentState);
+        }
+            
+
         if (Detection() && CurrentState == State.Wandering)
         {
-            Debug.Log("Player Detected");
+            //Debug.Log("Player Detected");
             CurrentState = State.Attacking;
             _rb.linearVelocity = new Vector2(0, 0);
         }
-
-        _state = (int)CurrentState;
 
         //_attackCooldownTimer += Time.deltaTime;
 
@@ -82,7 +69,7 @@ public class Golemite : Wander_Enemy
             _rb.transform.position = Vector2.MoveTowards(
                 _rb.transform.position,
                 _player.transform.position,
-                1.5f * MovementSpeedMultiplier * Time.deltaTime);
+                1.5f * MoveSpeedMult * Time.deltaTime);
             _detectionCollider.radius = _aggroRadius;
         }
 
@@ -91,7 +78,7 @@ public class Golemite : Wander_Enemy
             _rb.transform.position = Vector2.MoveTowards(
                 _rb.transform.position,
                 _target,
-                5 * MovementSpeedMultiplier * Time.deltaTime);
+                5 * MoveSpeedMult * Time.deltaTime);
         }
         
     }
@@ -101,7 +88,7 @@ public class Golemite : Wander_Enemy
         // If the player gets close enough, the rock stops, rolls for a sec, then dashes towards the players POS
         if (Vector2.Distance(_player.transform.position, _rb.transform.position) < 2)
         {
-            _rb.linearVelocity = new Vector2(1, 1) * MovementSpeedMultiplier;
+            _rb.linearVelocity = new Vector2(1, 1) * MoveSpeedMult;
             _target = _player.transform.position;
             StartCoroutine("RollTimer");
         }
@@ -124,15 +111,39 @@ public class Golemite : Wander_Enemy
         }
     }
 
+    protected override void TakeDamage(Collider2D collision)
+    {
+
+        base.TakeDamage(collision);
+
+        if (_health <= 0)
+        {
+            StopAllCoroutines();
+            _rb.simulated = false;
+
+            CurrentState = State.Dead;
+
+            StartCoroutine("DeathAnimation");
+        }
+    }
+
+    private IEnumerator DeathAnimation()
+    {
+        yield return new WaitForSeconds(0.8f);
+
+        Destroy(gameObject);
+    }
+
     IEnumerator RollTimer()
     {
+
         CurrentState = State.Charging;
         yield return new WaitForSeconds(_chargeTime);
         _target = _player.transform.position + (_player.transform.position - _rb.transform.position)*2;
         CurrentState = State.Rolling;
         yield return new WaitForSeconds(_rollTime);
         CurrentState = State.Attacking;
-        _target = new Vector2(1,1);
+        _target = new Vector2(1, 1);
         //_attackCooldownTimer = 0;
     }
 

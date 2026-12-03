@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using System.Diagnostics;
 using UnityEngine;
 
@@ -13,7 +11,6 @@ public class DestructibleObject : MonoBehaviour
     /// </summary>
     [SerializeField] protected int health;
     
-
     /// <summary>
     /// Reference to the prefab of the destroyed object
     /// </summary>
@@ -82,8 +79,10 @@ public class DestructibleObject : MonoBehaviour
     /// </summary>
     public void DestroyObject()
     {
-        GameObject destroyedObject = (GameObject)Instantiate(destructiblePrefabRef, transform.position, transform.rotation);
-        GameObject particles = (GameObject)Instantiate(particleExplosionRef, transform.position, transform.rotation);
+        if(destructiblePrefabRef)
+            Instantiate(destructiblePrefabRef, transform.position, transform.rotation);
+        if(particleExplosionRef)
+            Instantiate(particleExplosionRef, transform.position, transform.rotation);
         Destroy(gameObject);
     }
 

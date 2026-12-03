@@ -10,18 +10,22 @@ using Unity.VisualScripting;
 
 public class Golem : Wander_Enemy
 {
-    [SerializeField] private float aimTime = 1.0f;
-    [SerializeField] private float reloadTime = 2.0f;
-    [SerializeField] private float slamColliderRadius = 1.0f;
-    [SerializeField] private float slamTriggerRadius = 2.0f;
-    [SerializeField] private float slamCooldown = 2.0f;
+    [Header("Stats")]
+    [SerializeField] private float _aimTime = 1.0f;
+    [SerializeField] private float _reloadTime = 2.0f;
 
-    [SerializeField] private GameObject rockPrefab;
-    [SerializeField] private ParticleSystem slamParticles;
+    [SerializeField] private float _aimRadius = 4.0f;
+    [SerializeField] private float _slamColliderRadius = 1.0f;
+    [SerializeField] private float _slamTriggerRadius = 2.0f;
+    [SerializeField] private float _slamCooldown = 2.0f;
 
-    [SerializeField] private SplineContainer rockSplinePath;
+    [Header("Setup")]
+    [SerializeField] private GameObject _rockPrefab;
+    [SerializeField] private ParticleSystem _slamParticles;
 
-    [SerializeField] private int initialRockAmount = 5;
+    [SerializeField] private SplineContainer _rockSplinePath;
+
+    [SerializeField] private int _initialRockAmount = 5;
 
     /// <summary>
     /// The orbit speed of the Golem's rocks around their rotation path.
@@ -37,6 +41,8 @@ public class Golem : Wander_Enemy
     private List<SplineObject> _rockSplineObjects;
     private CircleCollider2D _slamCollider;
     private Animator _animator;
+    private Vector2 _rockTarget = new Vector2(1,1);
+    private Vector2 _defaultRockTarget = new Vector2(1, 1);
 
     /// <summary>
     /// Simple state check to see if the initial set of rocks have been spawned
@@ -49,9 +55,19 @@ public class Golem : Wander_Enemy
     /// </summary>
     private bool _rocksActive = false;
 
-    public enum State{ Sleeping = 0, Attacking = 1, Aiming = 2, Shooting = 3, Slamming = 4, Dead = 5 }
+    public enum State{ Sleeping = 0, Waking = 1, Attacking = 2, Aiming = 3, Shooting = 4, Slamming = 5, Dead = 6 }
     public State CurrentState { get; private set; } = State.Sleeping;
+    public bool Moving { get { return (CurrentState == State.Attacking); } }
+    public bool Damaged { get { return _health < _initialHealth / 2; } }
+    public float MoveAngle { get { return Globals.GetAngleInDegFromVec(_target - (Vector2)_rb.transform.position); } }
     [SerializeField] private int _state = 0;
+
+    // Animation fields 
+    private int _animStateID = Animator.StringToHash("State");
+    private int _animMoveDirID = Animator.StringToHash("MoveDirection");
+    private int _animDamageedID = Animator.StringToHash("Damaged");
+    private int _animMovingID = Animator.StringToHash("Moving");
+
     public State MoveState
     {
         get
@@ -74,27 +90,32 @@ public class Golem : Wander_Enemy
         base.Awake();
 
         _animator = GetComponent<Animator>();
-        _target = new Vector2(1,1);
+        _rockTarget = _defaultRockTarget;
 
         _initialHealth = 4;
         _health = _initialHealth;
 
         // Set up fields for the golem's projectiles
-        _rocks = new List<GameObject>(initialRockAmount);
-        _rockRigidBodies = new List<Rigidbody2D>(initialRockAmount);
-        _rockSplineObjects = new List<SplineObject>(initialRockAmount);
+        _rocks = new List<GameObject>(_initialRockAmount);
+        _rockRigidBodies = new List<Rigidbody2D>(_initialRockAmount);
+        _rockSplineObjects = new List<SplineObject>(_initialRockAmount);
         CacheSplineArcLength();
 
         // Set up fields for slam attacks
         _slamCollider = this.AddComponent<CircleCollider2D>();
-        _slamCollider.radius = slamColliderRadius;
+        _slamCollider.radius = _slamColliderRadius;
         _slamCollider.isTrigger = true;
         _slamCollider.enabled = false;
+        // Adding damage object fields so that the slam damages other objects/enemies
+        DamageObject slamColliderDamageObj = _slamCollider.AddComponent<DamageObject>();
+        slamColliderDamageObj.Damage = 2;
     }
     
 
-    protected void Start()
+    protected override void Start()
     {
+        base.Start();
+
         SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null && spriteRenderer.sprite != null)
         {
@@ -107,25 +128,39 @@ public class Golem : Wander_Enemy
     {
         if (CurrentState == State.Sleeping && Detection())
         {
-            CurrentState = State.Attacking;
+            StartCoroutine("WakeUp", 0.5f);
+            CurrentState = State.Waking;
         }
 
         _state = (int)CurrentState;
+        _animator.SetInteger("State", _state);
+        _animator.SetBool(_animDamageedID, Damaged);
+
+        _animator.SetBool(_animMovingID, Moving);
+        _animator.SetFloat(_animMoveDirID, (int)Globals.DirFromAngle(MoveAngle));
     }
 
     protected override void FixedUpdate()
     {
         base.FixedUpdate();
 
-        // Once the player is detected, the enemy always goes towards their location to attack
-        if (CurrentState == State.Attacking && _target == new Vector2(1,1))
+        //The attack method handles logic for if the golem should throw a projectile or slam
+        if (CurrentState == State.Attacking)
         {
             Attack();
-            _rb.transform.position = Vector2.MoveTowards(
-                _rb.transform.position,
-                _player.transform.position,
-                0.5f * Time.deltaTime);
-            _detectionCollider.radius = _aggroRadius;
+
+            _target = _player.transform.position;
+
+            //If the golem is currently aiming at the player (_rockTarget == _defaultRockTarget), they shouldn't be moving
+            if (_rockTarget == _defaultRockTarget && _rocks.Count > 0)
+            {
+                _detectionCollider.radius = _aggroRadius;
+            }
+            else
+            {
+                Vector2 moveVector = Vector2.Normalize(_target - (Vector2)_rb.transform.position);
+                _rb.AddForce(moveVector * MoveSpeedMult);
+            }
         }
 
         // The parent sprite flipping, also flips the rocks completely 
@@ -148,7 +183,7 @@ public class Golem : Wander_Enemy
     /// </summary>
     private void CacheSplineArcLength()
     {
-        if (rockSplinePath == null)
+        if (_rockSplinePath == null)
         {
             Debug.LogError("Rock spline path is not assigned.", this);
             return;
@@ -157,11 +192,11 @@ public class Golem : Wander_Enemy
         _splineParameters = new float[SplineSampleCount + 1];
         _splineDistances = new float[SplineSampleCount + 1];
 
-        rockSplinePath.Evaluate(0f, out float3 previousPosition, out _, out _);
+        _rockSplinePath.Evaluate(0f, out float3 previousPosition, out _, out _);
         for (int i = 1; i <= SplineSampleCount; i++)
         {
             float t = i / (float)SplineSampleCount;
-            rockSplinePath.Evaluate(t, out float3 position, out _, out _);
+            _rockSplinePath.Evaluate(t, out float3 position, out _, out _);
             Vector3 previous = new Vector3(previousPosition.x, previousPosition.y, previousPosition.z);
             Vector3 current = new Vector3(position.x, position.y, position.z);
             _splineDistances[i] = _splineDistances[i - 1] + Vector3.Distance(previous, current);
@@ -171,13 +206,26 @@ public class Golem : Wander_Enemy
 
         _splineLength = _splineDistances[SplineSampleCount];
     }
+    
+    /// <summary>
+    /// A timer for playing the wakup animation
+    /// </summary>
+    /// <param name="awakeTime">How long before the enemy should start attacking. 
+    /// Should ideally be the length of the golem-awake animation</param>
+    private IEnumerator WakeUp(float awakeTime)
+    {
+        _animator.Play("golem-awake");
+        yield return new WaitForSeconds(awakeTime);
+        CurrentState = State.Attacking;
+    }
+
 
     /// <summary>
     /// Calculates the next position for each rock rigidBody to be moved along the spline
     /// </summary>
     private void UpdateRockPositions()
     {
-        if (!rockSplinePath || _splineLength <= 0f) return;
+        if (!_rockSplinePath || _splineLength <= 0f) return;
 
         for (int i = 0; i < _rockRigidBodies.Count; i++)
         {
@@ -221,24 +269,24 @@ public class Golem : Wander_Enemy
             : 0f;
         float t = Mathf.Lerp(_splineParameters[upperIndex - 1], _splineParameters[upperIndex], fraction);
 
-        rockSplinePath.Evaluate(t, out float3 position, out _, out _);
+        _rockSplinePath.Evaluate(t, out float3 position, out _, out _);
         return new Vector3(position.x, position.y, position.z);
     }
 
     protected override void Attack()
     {
+        //Debug.Log("attacking - " + _rocks.Count);
         // Golem default behavior (has rocks)
         if(_rocks.Count > 0)
         {
             // If the player gets too close, the golem stomps
-            if (Vector2.Distance(_player.transform.position, _rb.transform.position) < slamTriggerRadius)
+            if (Vector2.Distance(_player.transform.position, _rb.transform.position) < _slamTriggerRadius)
             {
-                _target = _player.transform.position;
                 StartCoroutine("Slam");
             }
 
             // If the player gets close enough, the golem stops, aims for a sec, then fires a rock towards the players POS
-            else if (Vector2.Distance(_player.transform.position, _rb.transform.position) < 4)
+            else if (Vector2.Distance(_player.transform.position, _rb.transform.position) < _aimRadius)
             {
                 _rb.linearVelocity = new Vector2(0, 0);
                 StartCoroutine("AimAndLaunchRock");
@@ -249,9 +297,8 @@ public class Golem : Wander_Enemy
             // If the golem is out of rocks, just check to see if it's close enough to slam
             // Desired behavior is for the golem to chase the player until they can hit them
             // If the player gets too close, the golem stomps
-            if (Vector2.Distance(_player.transform.position, _rb.transform.position) < slamTriggerRadius)
+            if (Vector2.Distance(_player.transform.position, _rb.transform.position) < _slamTriggerRadius)
             {
-                _target = _player.transform.position;
                 StartCoroutine("Slam");
             }
         }
@@ -261,6 +308,7 @@ public class Golem : Wander_Enemy
     {
         // Reset detection range to sleeping range
         _detectionCollider.radius = detectionRadius;
+        _animator.Play("golem-sleep");
         CurrentState = State.Sleeping;
         
         // Reset rocks
@@ -276,7 +324,7 @@ public class Golem : Wander_Enemy
         // If the player's position overlaps with a point on the detection circle's collider or the enemy gets hit, attack
         if (_detectionCircle.GetComponent<CircleCollider2D>().OverlapPoint(_player.transform.position) || _initialHealth != _health)  
         {
-            if (rockSplinePath == null || _splineLength <= 0f || rockPrefab == null)
+            if (_rockSplinePath == null || _splineLength <= 0f || _rockPrefab == null)
                 return false;
 
             // Once the player is detected, create the rocks
@@ -304,11 +352,11 @@ public class Golem : Wander_Enemy
     /// </summary>
     private void CreateRocks()
     {
-        for (int i = 0; i < initialRockAmount; i++)
+        for (int i = 0; i < _initialRockAmount; i++)
         {
-            float distance = (i / (float)initialRockAmount) * _splineLength;
+            float distance = (i / (float)_initialRockAmount) * _splineLength;
             Vector2 position = EvaluateSplinePosition(distance);
-            GameObject rock = Instantiate(rockPrefab, position, Quaternion.identity);
+            GameObject rock = Instantiate(_rockPrefab, position, Quaternion.identity);
             Rigidbody2D rb = rock.GetComponent<Rigidbody2D>();
             SplineObject splineObject = rock.GetComponent<SplineObject>();
             if (!rb || !splineObject)
@@ -355,8 +403,18 @@ public class Golem : Wander_Enemy
         if (_health <= 0)
         {
             CurrentState = State.Dead;
-            Destroy(gameObject);
+
+            StartCoroutine("DeathAnimation");
         }
+    }
+
+    private IEnumerator DeathAnimation()
+    {
+        _animator.Play("golem-dead");
+
+        yield return new WaitForSeconds(1f);
+
+        Destroy(gameObject);
     }
 
     protected override void Wander()
@@ -374,14 +432,14 @@ public class Golem : Wander_Enemy
     IEnumerator AimAndLaunchRock()
     {
         CurrentState = State.Aiming;
-        yield return new WaitForSeconds(aimTime);
+        yield return new WaitForSeconds(_aimTime);
         CurrentState = State.Shooting;
 
         LaunchRock();
 
-        yield return new WaitForSeconds(reloadTime);
+        yield return new WaitForSeconds(_reloadTime);
         CurrentState = State.Attacking;
-        _target = new Vector2(1,1);
+        _rockTarget = _defaultRockTarget;
         //_attackCooldownTimer = 0;
     }
 
@@ -398,7 +456,7 @@ public class Golem : Wander_Enemy
         }
 
         GameObject rockToLaunch = _rocks[_rocks.Count-1];
-        _target = _player.transform.position - rockToLaunch.transform.position;
+        _rockTarget = _player.transform.position - rockToLaunch.transform.position;
         Projectile rockProj = rockToLaunch.GetComponent<Projectile>();
         EarthBarrierObject rockEbo = rockToLaunch.GetComponent<EarthBarrierObject>();
 
@@ -410,8 +468,7 @@ public class Golem : Wander_Enemy
         rockEbo.enabled = true;
 
         // Launch rock projectile
-        rockProj.LaunchProjectile(_target);
-        CurrentState = State.Attacking;
+        rockProj.LaunchProjectile(_rockTarget);
     }
 
     /// <summary>
@@ -434,6 +491,10 @@ public class Golem : Wander_Enemy
     private IEnumerator Slam()
     {
         CurrentState = State.Slamming;
+
+        _animator.Play("golem-slam"); //Animation
+        yield return new WaitForSeconds(0.2f); //Delay slam slightly after animation starts to give player reaction time
+
         // Prevent slams while this coroutine is running
         //_canSlam = false;
 
@@ -443,9 +504,9 @@ public class Golem : Wander_Enemy
         // For now, we are just going to spawn the particle effects and enable the collider
         _rb.linearVelocity = Vector2.zero;
         _slamCollider.enabled = true;
-        ParticleSystem p = Instantiate(slamParticles, transform.position, transform.rotation);
+        ParticleSystem p = Instantiate(_slamParticles, transform.position, transform.rotation);
         // Make sure the size of the particles scales dynamically to the collider size
-        p.transform.localScale *= slamColliderRadius;
+        p.transform.localScale *= _slamColliderRadius;
 
         // Wait until particle effect is finished
         while (p&& p.IsAlive())
@@ -454,10 +515,9 @@ public class Golem : Wander_Enemy
         }
 
         _slamCollider.enabled = false;
-
         // Wait for cooldown to be done, and then reset state values
-        yield return new WaitForSeconds(slamCooldown);
+        yield return new WaitForSeconds(_slamCooldown);
         CurrentState = State.Attacking;
-        _target = new Vector2(1, 1);
+        _rockTarget = new Vector2(1, 1);
     }
 }

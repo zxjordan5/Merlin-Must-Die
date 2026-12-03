@@ -15,7 +15,7 @@ PrefabInstance:
     - target: {fileID: 1085648007987290237, guid: f2786fe60e36c6c4a8e47495c0938ed7, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+      objectReference: {fileID: 2100000, guid: a1d2d80c84790fd0686841539705ae59, type: 2}
     - target: {fileID: 2202154530678162189, guid: f2786fe60e36c6c4a8e47495c0938ed7, type: 3}
       propertyPath: m_IsTrigger
       value: 0
@@ -100,6 +100,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8583702793992404299, guid: f2786fe60e36c6c4a8e47495c0938ed7, type: 3}
+      propertyPath: _holeObject
+      value: 
+      objectReference: {fileID: 7416419192005894515, guid: a468162900399c840a843f6922f9496d, type: 3}
     - target: {fileID: 8583702793992404299, guid: f2786fe60e36c6c4a8e47495c0938ed7, type: 3}
       propertyPath: excaliburChargePerHit
       value: 0

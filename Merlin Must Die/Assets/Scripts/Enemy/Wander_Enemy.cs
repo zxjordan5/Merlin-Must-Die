@@ -1,9 +1,7 @@
 using System;
-using Unity.Properties;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Events;
 using Random = UnityEngine.Random;
+using System.Collections.Generic;
 
 [System.Serializable]
 public abstract class Wander_Enemy : MonoBehaviour
@@ -47,7 +45,19 @@ public abstract class Wander_Enemy : MonoBehaviour
     /// <summary>
     /// Movement speed multiplier. Needed for status effects
     /// </summary>
-    public float MovementSpeedMultiplier { get; private set; } = 1f;
+    public float MoveSpeedMult { 
+        get 
+        {
+            float tempMult = 1;
+            foreach(float mult in _speedMultipliers)
+            {
+                tempMult *= mult;
+            }
+            return tempMult;
+        } 
+    }
+    private List<float> _speedMultipliers = new List<float>();
+
     [SerializeField] protected int _health;
     protected int _initialHealth;
     private enum States { Wandering = 0, Attacking = 1, Paused = 2, Dead = 3 }
@@ -71,7 +81,6 @@ public abstract class Wander_Enemy : MonoBehaviour
     protected virtual void Awake()
     {
         _flash = GetComponent<Flash>();
-        _player = FindAnyObjectByType<Player>();
         _enemyCollider = GetComponent<Collider2D>();
 
         // Will be changed in child class, this just makes Detection() work
@@ -80,6 +89,12 @@ public abstract class Wander_Enemy : MonoBehaviour
         _aggroRadius = 2 * detectionRadius;
         
         SetUpDetection();
+    }
+
+    //Check for player after awake to allow for the player to load in across scenes
+    protected virtual void Start()
+    {
+        _player = GameManager.Player;
     }
 
     protected virtual void FixedUpdate()
@@ -168,14 +183,18 @@ public abstract class Wander_Enemy : MonoBehaviour
 
     protected virtual void Wander()
     {
-        _rb.linearVelocityX = (float)Random.Range(-100, 100) / 25 * MovementSpeedMultiplier;
-        _rb.linearVelocityY = (float)Random.Range(-100, 100) / 25 * MovementSpeedMultiplier;
+        _rb.linearVelocityX = (float)Random.Range(-100, 100) / 25 * MoveSpeedMult;
+        _rb.linearVelocityY = (float)Random.Range(-100, 100) / 25 * MoveSpeedMult;
         CurrentState = States.Wandering;
     }
 
-    public void SetMovementSpeedMultiplier(float multiplier)
+    public void AddSpeedMultiplier(float multiplier)
     {
-        MovementSpeedMultiplier = Mathf.Max(0f, multiplier);
+        _speedMultipliers.Add(multiplier);
+    }
+    public void RemoveSpeedMultiplier(float multiplier)
+    {
+        _speedMultipliers.Remove(multiplier);
     }
 
     protected virtual bool Detection()
@@ -205,7 +224,7 @@ public abstract class Wander_Enemy : MonoBehaviour
             // Instead, pass it to the LevelManager so the event dependencies can
             // be undone, and then destroy the gameobject there
             OnEnemyDeath?.Invoke(this);
-            gameObject.SetActive(false);
+            //gameObject.SetActive(false);
 
             // TODO: Make a shader for enemy death or make it a destructible object
         }
@@ -232,6 +251,7 @@ public abstract class Wander_Enemy : MonoBehaviour
                 else
                 {
                     // Wet status doesn't exist, add the component to this game object
+                    ClearStatusEffects();
                     gameObject.AddComponent<Wet>();
                 }
                 #endregion
@@ -252,6 +272,7 @@ public abstract class Wander_Enemy : MonoBehaviour
                     }
                     else
                     {
+                        ClearStatusEffects();
                         gameObject.AddComponent<Shocked>();
                     }
                 }
@@ -314,6 +335,18 @@ public abstract class Wander_Enemy : MonoBehaviour
     {
         _isTakingDamageOverTime = false;
         _timeSinceDamageOverTimeTick = 0.0f;
+    }
+
+    /// <summary>
+    /// Deletes all status effect components off of the GameObject
+    /// </summary>
+    protected void ClearStatusEffects()
+    {
+        StatusEffect[] statusEffects = gameObject.GetComponents<StatusEffect>();
+        foreach (StatusEffect s in statusEffects)
+        {
+            s.DestroyStatusEffect();
+        }
     }
 
     /// <summary>
