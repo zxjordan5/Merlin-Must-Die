@@ -56,7 +56,7 @@ public class LevelManager : MonoBehaviour
     {
         // Reset event dependency (needed to prevent errors when replaying levels)
         enemy.OnEnemyDeath -= EnemyDeath;
-        Destroy(enemy.gameObject);
+        //Destroy(enemy.gameObject);
 
         StartCoroutine(CheckRemainingChildren());
     }

@@ -224,7 +224,7 @@ public abstract class Wander_Enemy : MonoBehaviour
             // Instead, pass it to the LevelManager so the event dependencies can
             // be undone, and then destroy the gameobject there
             OnEnemyDeath?.Invoke(this);
-            gameObject.SetActive(false);
+            //gameObject.SetActive(false);
 
             // TODO: Make a shader for enemy death or make it a destructible object
         }

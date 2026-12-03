@@ -414,7 +414,7 @@ public class Golem : Wander_Enemy
 
         yield return new WaitForSeconds(1f);
 
-        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 
     protected override void Wander()
