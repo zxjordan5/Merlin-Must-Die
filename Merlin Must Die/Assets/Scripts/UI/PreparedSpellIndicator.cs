@@ -71,7 +71,7 @@ public class PreparedSpellIndicator : MonoBehaviour
                 _text.text = "<b>Space</b> to cast";
                 break;
             case InputManager.ControlScheme.Controller:
-                _text.text = "<b>LT</b> to cast";
+                _text.text = "<b>RT</b> to cast";
                 break;
         }
     }
