@@ -485,7 +485,7 @@ PrefabInstance:
     - target: {fileID: 2015172803598060845, guid: d859d454495e4344092ac9e96a7cbd82, type: 3}
       propertyPath: 'activeSpells.Array.data[3]'
       value: 
-      objectReference: {fileID: 201143550662159319, guid: 8cdf8c3a228fc374c97b3fc8f5c27766, type: 3}
+      objectReference: {fileID: -5635471622394627512, guid: 8cdf8c3a228fc374c97b3fc8f5c27766, type: 3}
     - target: {fileID: 2015172803598060845, guid: d859d454495e4344092ac9e96a7cbd82, type: 3}
       propertyPath: 'activeSpells.Array.data[4]'
       value: 
