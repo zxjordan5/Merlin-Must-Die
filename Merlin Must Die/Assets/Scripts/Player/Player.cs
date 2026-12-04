@@ -612,7 +612,8 @@ public class Player : MonoBehaviour
     {
         // Need a reference to the scriptable object that contains the scene paths
         //LevelScenePaths levelScenePaths = ScriptableObject.CreateInstance<LevelScenePaths>();
-        GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.GameOverScene);
+        SceneTransitionController stc = GameManager.SceneTransitionController;
+        StartCoroutine(stc.TransitionToScene(LevelScenePaths.GameOverScene));
     }
 
     /// <summary>

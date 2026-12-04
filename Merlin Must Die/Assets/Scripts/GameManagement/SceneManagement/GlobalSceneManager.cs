@@ -6,6 +6,7 @@ public class GlobalSceneManager : MonoBehaviour
 {
     public static GlobalSceneManager Instance { get; private set; }
     public string CurrentScene { get; private set; }
+    public string PreviousScene { get; set; }
 
     public bool InMenu { get { return CurrentScene.Contains("Menu"); } }
 
@@ -49,8 +50,26 @@ public class GlobalSceneManager : MonoBehaviour
     /// <param name="scenePath">Filepath to the scene to load</param>
     public void ChangeScene(string scenePath)
     {
+        PreviousScene = CurrentScene;
         CurrentScene = scenePath;
         SceneManager.LoadScene(scenePath);
+    }
+
+    /// <summary>
+    /// Loads the previous scene. Should only be used from the Game Over menu
+    /// or any other menu that allows the player to retry a level
+    /// </summary>
+    public void RetryLevel()
+    {
+        ChangeScene(PreviousScene);
+    }
+
+    /// <summary>
+    /// Changes the scene to the main menu scene
+    /// </summary>
+    public void ToMenu()
+    {
+        ChangeScene(LevelScenePaths.MainMenuScene);
     }
 
     /// <summary>
@@ -62,7 +81,21 @@ public class GlobalSceneManager : MonoBehaviour
     public void StartGame()
     {
         CurrentScene = LevelScenePaths.LevelOne;
-        SceneManager.LoadScene(LevelScenePaths.LevelOne);
+
+        SceneTransitionController transitionController = GameManager.SceneTransitionController;
+        if (transitionController == null)
+        {
+            transitionController = FindObjectOfType<SceneTransitionController>();
+        }
+
+        if (transitionController == null)
+        {
+            Debug.LogError("SceneTransitionController not found; loading Level One without a transition.");
+            SceneManager.LoadScene(LevelScenePaths.LevelOne);
+            return;
+        }
+
+        StartCoroutine(transitionController.TransitionToScene(LevelScenePaths.LevelOne));
     }
 
     /// <summary>

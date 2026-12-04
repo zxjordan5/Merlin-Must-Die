@@ -1,8 +1,14 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Merlin Must Die/Assets/Resources/Audio/Player/Inputs.meta
 guid: 5b220391f4819254db7a548c26864e83
 folderAsset: yes
 DefaultImporter:
+========
+guid: e1f7f68941ed2e672981b671ff861c02
+NativeFormatImporter:
+>>>>>>>> feature/transition-effects:Merlin Must Die/Assets/Scripts/GameManagement/SceneManagement/MenuActions/QuitToMenu.asset.meta
   externalObjects: {}
+  mainObjectFileID: 11400000
   userData: 
   assetBundleName: 
   assetBundleVariant: 

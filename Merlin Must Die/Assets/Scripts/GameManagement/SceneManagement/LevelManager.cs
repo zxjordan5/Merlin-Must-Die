@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.SceneManagement;
 
 public class LevelManager : MonoBehaviour
 {
@@ -19,6 +20,12 @@ public class LevelManager : MonoBehaviour
     /// Fog particles that fade after a few seconds. Disables itself automatically
     /// </summary>
     [SerializeField] private ParticleSystem fadingFogParticles;
+
+    /// <summary>
+    /// Controls scene transition visuals. Retrieved from the GameManager if it exists in the current scene.
+    /// Otherwise, its value is set in the editor
+    /// </summary>
+    [SerializeField] private SceneTransitionController sceneTransitionController;
 
     private GameObject _grimoireUi;
     private GameObject _proceedTextPrefab;
@@ -47,6 +54,13 @@ public class LevelManager : MonoBehaviour
         if (!_grimoireUi) { Debug.LogError("GrimoireUI not found!"); }
 
         StartCoroutine(LoadUIComponents());
+
+        if (GameManager.Instance != null)
+        {
+            // A game manager exists, we should retrieve the scene controller from here
+            sceneTransitionController = GameManager.SceneTransitionController;
+        }
+
     }
 
     /// <summary>
@@ -56,29 +70,30 @@ public class LevelManager : MonoBehaviour
     {
         // Reset event dependency (needed to prevent errors when replaying levels)
         enemy.OnEnemyDeath -= EnemyDeath;
-        //Destroy(enemy.gameObject);
+        Destroy(enemy.gameObject);
 
         StartCoroutine(CheckRemainingChildren());
     }
 
     protected void OnTriggerEnter2D(Collider2D collision)
     {
-        // Checks if all enemys are dead before moving onto the next level
+        Debug.Log("Collided");
+        // Checks if all enemies are dead before moving onto the next level
         if (enemyParent.transform.childCount == 0)
         {
-            switch (_levelNum)
-            {
-                // 2nd level should lead to the win screen
-                case 2:
-                    Debug.Log("loading win + " + _levelNum);
-                    GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.WinScene);
+            // switching scenes based on what level we're in
+            // TODO: THIS SHOULD ABSOLUTELY BE CHANGED TO A BETTER SYSTEM IN THE FUTURE
+            switch(GlobalSceneManager.Instance.CurrentScene)
+            { 
+                case LevelScenePaths.LevelOne:
+                    StartCoroutine(sceneTransitionController.TransitionToScene(LevelScenePaths.LevelTwo));
                     break;
-                // 2nd level is the default
+                case LevelScenePaths.LevelTwo:
+                    StartCoroutine(sceneTransitionController.TransitionToScene(LevelScenePaths.WinScene));
+                    break;
+                // Add any testing scenes here as needed as their own case. DO NOT PUSH TESTING SCENES TO PROD
                 default:
-                    Debug.Log("loading lv2 + " + _levelNum);
-                    GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.LevelTwo);
                     break;
-                    // This function is apparently called twice :)
             }
         }
 
@@ -86,21 +101,23 @@ public class LevelManager : MonoBehaviour
 
     public void OnClick()
     {
+        string scenePath;
         switch (GlobalSceneManager.Instance.CurrentScene)
         {
             // Main menu is the default
             default:
                 Debug.Log("loading lv1 " + _levelNum);
                 _levelNum = 0;
-                GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.LevelOne); //_levelScenePathsInstance.LevelOne
+                scenePath = LevelScenePaths.LevelOne;
                 break;
             // GameOver & Win screens both lead to the Main menu
             case LevelScenePaths.GameOverScene:
             case LevelScenePaths.WinScene:
-                GlobalSceneManager.Instance.ChangeScene(LevelScenePaths.MainMenuScene);
+                scenePath = LevelScenePaths.MainMenuScene;
                 break;
         }
 
+        StartCoroutine(sceneTransitionController.TransitionToScene(scenePath));
     }
 
     IEnumerator CheckRemainingChildren()

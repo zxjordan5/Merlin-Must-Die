@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     public static Player Player { get; private set; }
     public static Grimoire Grimoire { get; private set; }
     public static Excalibur Excalibur { get; private set; }
+    public static SceneTransitionController SceneTransitionController { get; private set; }
     
     // Pause and unpause the game
     public static bool Paused { get; set; }
@@ -24,6 +25,7 @@ public class GameManager : MonoBehaviour
             GameManager.Grimoire = GetComponentInChildren<Grimoire>();
             GameManager.Excalibur = GetComponentInChildren<Excalibur>();
             GameManager.Paused = false;
+            GameManager.SceneTransitionController =  GetComponentInChildren<SceneTransitionController>();
 
             return;
         }

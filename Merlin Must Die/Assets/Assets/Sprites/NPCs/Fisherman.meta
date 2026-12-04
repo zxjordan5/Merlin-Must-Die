@@ -1,8 +1,14 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Merlin Must Die/Assets/Shaders/SceneTransitions/M_SceneTransition.mat.meta
+guid: df762ad1d2b19a601afc817823812a2b
+NativeFormatImporter:
+========
 guid: 63c1636586ca35f49b7b849104471e09
 folderAsset: yes
 DefaultImporter:
+>>>>>>>> main:Merlin Must Die/Assets/Assets/Sprites/NPCs/Fisherman.meta
   externalObjects: {}
+  mainObjectFileID: 2100000
   userData: 
   assetBundleName: 
   assetBundleVariant: 

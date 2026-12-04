@@ -7,6 +7,9 @@ public class LevelNameText : MonoBehaviour
     /// Name of the level. Set on a per-scene basis in the unity editor
     /// </summary>
     [SerializeField] private string levelName;
+    [SerializeField] private float fadeInTime = 1.0f;
+    [SerializeField] private float waitTime = 3.0f;
+    [SerializeField] private float fadeOutTime = 1.0f;
     private TextMeshProUGUI _text;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -18,6 +21,6 @@ public class LevelNameText : MonoBehaviour
     void Start()
     {
         // TODO: Play sound effect for loading in text
-        StartCoroutine(Globals.FadeInAndFadeOutText(1.0f, 3.0f, 1.0f, _text));
+        StartCoroutine(Globals.FadeInAndFadeOutText(fadeInTime, waitTime, fadeOutTime, _text));
     }
 }
