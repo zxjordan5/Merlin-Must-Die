@@ -107,11 +107,11 @@ public class GlobalSceneManager : MonoBehaviour
     /// </summary>
     public void QuitGame()
     {
-        if (EditorApplication.isPlaying)
-        {
-            EditorApplication.isPlaying = false;
-            EditorApplication.Beep();
-        }
+        //if (EditorApplication.isPlaying)
+        //{
+        //    EditorApplication.isPlaying = false;
+        //    EditorApplication.Beep();
+        //}
         Application.Quit();
     }
 

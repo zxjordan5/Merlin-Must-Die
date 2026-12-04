@@ -8,7 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Menus/MainMenu.unity
     guid: cffac593b83da014f8b91ef86019ed2a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Menus/Settings.unity
     guid: 226a1e00cec8b7446920f898224a9515
   - enabled: 0
@@ -23,7 +23,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level-Two.unity
     guid: dbe5519a7d338754196f42eb8f61d24a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Menus/TempGameOverScene.unity
     guid: b6bb6a7adeece094b9cb79e2698c03bf
   - enabled: 1
