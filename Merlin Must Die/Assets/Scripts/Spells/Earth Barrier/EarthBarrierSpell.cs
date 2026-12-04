@@ -8,6 +8,9 @@ using UnityEngine;
 [Serializable]
 public class EarthBarrierSpell : Spell
 {
+
+    private AudioSource earthCastSound;
+
     /// <summary>
     /// Calls dash method on player
     /// Creates particles that are attached to the player but function in world space
@@ -15,6 +18,13 @@ public class EarthBarrierSpell : Spell
     public override void Cast(Player player)
     {
         base.Cast(player);
+
+        if (earthCastSound == null)
+        {
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.earthBarrierCast);
+            earthCastSound = Instantiate(temp, transform.position, Quaternion.identity);
+        }
+        earthCastSound.Play();
 
         GameObject earthBarrier = Instantiate(spellObj, player.transform.position, player.transform.rotation);
         Projectile earthProj = earthBarrier.GetComponent<Projectile>();

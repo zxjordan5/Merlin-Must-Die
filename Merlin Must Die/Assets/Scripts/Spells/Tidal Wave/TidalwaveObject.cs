@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TidalwaveObject : SpellObject
 {
-    [SerializeField] protected AudioClip hitSound;
+    protected AudioSource hitSound;
     [SerializeField] protected ParticleSystem splashParticles;
 
     [SerializeField] protected float _pushDelay;
@@ -29,7 +29,13 @@ public class TidalwaveObject : SpellObject
     /// </summary>
     private void Splash()
     {
-        AudioSource.PlayClipAtPoint(hitSound, transform.position);
+        if (hitSound == null)
+        {
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.tidalWaveImpact);
+            hitSound = Instantiate(temp, transform.position, Quaternion.identity);
+        }
+        hitSound.Play();
+
         Instantiate(splashParticles, transform.position, transform.rotation);
         Destroy(gameObject);
     }

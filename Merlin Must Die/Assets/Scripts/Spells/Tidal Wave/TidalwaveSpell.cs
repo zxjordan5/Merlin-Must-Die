@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class TidalwaveSpell : Spell
 {
+    private AudioSource tidalWaveSound;
+
     /// <summary>
     /// Create witchbolt and launch it using the projectile component
     /// </summary>
@@ -9,6 +11,13 @@ public class TidalwaveSpell : Spell
     public override void Cast(Player player)
     {
         base.Cast(player);
+
+        if (tidalWaveSound == null)
+        {
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.tidalWaveCast);
+            tidalWaveSound = Instantiate(temp, transform.position, Quaternion.identity);
+        }
+        tidalWaveSound.Play();
 
         // TODO: We will want to eventually add code to align rotation of sprite with movement direction
 
