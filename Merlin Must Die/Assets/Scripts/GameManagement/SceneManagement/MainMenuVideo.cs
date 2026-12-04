@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -16,6 +17,11 @@ public class MainMenuVideo : MonoBehaviour
     private float _videoDuration;
     void Awake()
     {
+        if (GameManager.GameStarted)
+        {
+            _videoTexture.enabled = false;
+        }
+
         if(_videoPlayer == null)
         {
             _videoPlayer = GetComponent<VideoPlayer>();
@@ -38,6 +44,7 @@ public class MainMenuVideo : MonoBehaviour
             {
                 _videoTexture.enabled = false;
                 _videoOff = true;
+                GameManager.GameStarted = true;
             }
         }
     }

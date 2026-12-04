@@ -14,6 +14,8 @@ public class GameManager : MonoBehaviour
     // Pause and unpause the game
     public static bool Paused { get; set; }
 
+    public static bool GameStarted { get; set; } = false;
+
     void Awake()
     {
         if (Instance == null)
