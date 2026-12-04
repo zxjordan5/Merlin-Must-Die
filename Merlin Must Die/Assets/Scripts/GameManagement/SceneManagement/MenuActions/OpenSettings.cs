@@ -8,6 +8,6 @@ public class OpenSettings : MenuAction
 {
     public override void Action()
     {
-        GlobalSceneManager.Instance.OpenSettings();
+        //GlobalSceneManager.Instance.OpenSettings();
     }
 }
