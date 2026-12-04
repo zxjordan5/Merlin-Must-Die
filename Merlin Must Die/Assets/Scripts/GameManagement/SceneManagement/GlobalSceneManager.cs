@@ -56,6 +56,23 @@ public class GlobalSceneManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Loads the previous scene. Should only be used from the Game Over menu
+    /// or any other menu that allows the player to retry a level
+    /// </summary>
+    public void RetryLevel()
+    {
+        ChangeScene(PreviousScene);
+    }
+
+    /// <summary>
+    /// Changes the scene to the main menu scene
+    /// </summary>
+    public void ToMenu()
+    {
+        ChangeScene(LevelScenePaths.MainMenuScene);
+    }
+
+    /// <summary>
     /// Start game by loading the first level
     /// 
     /// TODO (FUTURE)
