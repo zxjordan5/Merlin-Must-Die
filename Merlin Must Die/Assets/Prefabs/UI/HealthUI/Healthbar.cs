@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -32,6 +33,22 @@ public class Healthbar : MonoBehaviour
         // Set the global instance and protect it from scene changes
         Instance = this;
         // DontDestroyOnLoad(gameObject); <-- Uncomment if we want the healthbar to persist across scenes
+    }
+    
+    // Whenever a scene is loaded, reset the healthbar chunks
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += GenerateStartHealthBar;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= GenerateStartHealthBar;
+    }
+    
+    private void GenerateStartHealthBar(Scene scene, LoadSceneMode mode)
+    {
+        UpdateHealthbar(GameManager.Player.Health);
     }
 
     /// <summary>

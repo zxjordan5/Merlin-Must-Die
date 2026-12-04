@@ -167,7 +167,12 @@ public class Player : MonoBehaviour
             return tempMult;
         } 
     }
-    
+
+    /// <summary>
+    /// Health of Morgana. Serializable only for testing.
+    /// </summary>
+    public int Health => _health;
+
     private List<float> _speedMultipliers = new List<float>();
 
     private Vector3 _mousePos;
@@ -561,10 +566,10 @@ public class Player : MonoBehaviour
     /// </summary>
     public void Heal()
     {
-        if (_health < maxHealth)
+        if (Health < maxHealth)
         {
-            _health++;
-            Healthbar.Instance.UpdateHealthbar(_health);
+            _health = Health + 1;
+            Healthbar.Instance.UpdateHealthbar(Health);
         }
     }
 
@@ -591,15 +596,15 @@ public class Player : MonoBehaviour
     /// </summary>
     private void TakeDamage()
     {
-        _health--;
+        _health = Health - 1;
         _isInvincible = true;
-        Healthbar.Instance.UpdateHealthbar(_health);
-        if(_hitStop != null && _health > 0)
+        Healthbar.Instance.UpdateHealthbar(Health);
+        if(_hitStop != null && Health > 0)
         {
             // Don't call hitstop if the player is dead, it will break time scale
             _hitStop.Stop();
         }
-        if(_health <= 0)
+        if(Health <= 0)
         {
             Death();
         }
