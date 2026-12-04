@@ -11,7 +11,7 @@ public class AudioManager : ScriptableObject
     public const string earthBarrierCast = "Audio/Spells/Earth_Barrier/Slower_Earth_Cast";
     public const string earthBarrierLand = "Audio/Spells/Earth_Barrier/Earth_Land";
     public const string earthBarrierSplash = "Audio/Spells/Earth_Barrier/Earth_Splash";
-    public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Tidal-Wave";
+    public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Tidal_Wave";
     public const string tidalWaveImpact = "Audio/Spells/Tidal_Wave/Tidal_Wave_Impact";
     public const string lightningBoltCast = "Audio/Spells/Lightning_Bolt/LightningBoltCast";
 
@@ -29,4 +29,5 @@ public class AudioManager : ScriptableObject
     //public const string spellCollapse
 
     #endregion
+
 }
