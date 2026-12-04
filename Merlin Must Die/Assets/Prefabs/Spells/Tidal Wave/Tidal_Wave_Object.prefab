@@ -112,7 +112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TidalwaveObject
   excaliburChargePerHit: 7
   elementalType: 3
-  hitSound: {fileID: 8300000, guid: 4903e46cf72dc7f4cb7b91c3bf009a33, type: 3}
+  hitSound: {fileID: 0}
   splashParticles: {fileID: 6680657075183023858, guid: b72691690f94306419a82e7e30760eaf, type: 3}
   _pushDelay: 0
   pushEnemy: {fileID: 7617931538177876914}
@@ -131,7 +131,7 @@ MonoBehaviour:
   _initialVelocity: 3
   _maxVelocity: 0
   _rotateSpell: 1
-  _lifetime: 5
+  _lifetime: 3
 --- !u!114 &7617931538177876914
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WitchboltObject : SpellObject
 {
-    [SerializeField] protected AudioClip hitSound;
+    protected AudioSource hitSound;
     [SerializeField] protected ParticleSystem explosionParticles;
     [SerializeField] protected PushEnemy pushEnemy;
     
@@ -28,7 +28,13 @@ public class WitchboltObject : SpellObject
     /// </summary>
     protected void Explode()
     {
-        AudioSource.PlayClipAtPoint(hitSound, transform.position);
+        if (hitSound == null)
+        {
+            AudioSource temp = Resources.Load<AudioSource>(AudioManager.witchboltImpact);
+            hitSound = Instantiate(temp, transform.position, Quaternion.identity);
+        }
+        hitSound.Play();
+
         Instantiate(explosionParticles, transform.position, transform.rotation);
         Destroy(gameObject);
     }

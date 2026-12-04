@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7770289365209919448}
   - component: {fileID: 201143550662159319}
+  - component: {fileID: -5635471622394627512}
   m_Layer: 0
   m_Name: Tidal_Wave_Spell
   m_TagString: Untagged
@@ -45,9 +46,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Witchbolt_Spell
   cooldown: 3
+  audioPaths: []
   spellCode: 00000000010000000200000001000000i
   spellIcon: {fileID: 4146691472790977888, guid: 7a01405c14f916c428d3ad1398ad730a, type: 3}
   spellColor: {r: 0.19433957, g: 0.44209698, b: 1, a: 1}
   spellObj: {fileID: 5762526835167957530, guid: f0b0fc0fe3782b04e984dc0118b4dac3, type: 3}
-  castSound: {fileID: 2406134456562465104, guid: d4a6779cadd220d40b6f12ef5687d738, type: 3}
+  spellName: Tidal Wave
+--- !u!114 &-5635471622394627512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6387158888983837651}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc7f2cfa8f992e4a85c155cd1e53773, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TidalwaveSpell
+  cooldown: 3
+  audioPaths: []
+  spellCode: 00000000010000000200000001000000i
+  spellIcon: {fileID: 4146691472790977888, guid: 7a01405c14f916c428d3ad1398ad730a, type: 3}
+  spellColor: {r: 0.19607845, g: 0.43921572, b: 1, a: 1}
+  spellObj: {fileID: 5762526835167957530, guid: f0b0fc0fe3782b04e984dc0118b4dac3, type: 3}
   spellName: Tidal Wave

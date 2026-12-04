@@ -7,10 +7,12 @@ public class AudioManager : ScriptableObject
     [SerializeField]
     public const string dashCast = "Audio/Spells/Dash/Dash";
     public const string witchboltCast = "Audio/Spells/Witchbolt/Better_Fireball";
+    public const string witchboltImpact = "Audio/Spells/Witchbolt/Fireball_Impact";
     public const string earthBarrierCast = "Audio/Spells/Earth_Barrier/Slower_Earth_Cast";
     public const string earthBarrierLand = "Audio/Spells/Earth_Barrier/Earth_Land";
     public const string earthBarrierSplash = "Audio/Spells/Earth_Barrier/Earth_Splash";
-    public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Uncut-Tidal-wave";
+    public const string tidalWaveCast = "Audio/Spells/Tidal_Wave/Tidal-Wave";
+    public const string tidalWaveImpact = "Audio/Spells/Tidal_Wave/Tidal_Wave_Impact";
     public const string lightningBoltCast = "Audio/Spells/Lightning_Bolt/LightningBoltCast";
 
     #endregion

@@ -3,6 +3,7 @@ using UnityEngine;
 public class WitchboltSpell : Spell
 {
     private AudioSource witchboltSound;
+    private AudioSource tidalWaveSound;
 
     /// <summary>
     /// Create witchbolt and launch it using the projectile component

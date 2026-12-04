@@ -112,7 +112,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Witchbolt_Object
   excaliburChargePerHit: 15
-  hitSound: {fileID: 8300000, guid: 850cfdc0712deea479f43d33210549ff, type: 3}
+  elementalType: 0
+  hitSound: {fileID: 0}
   explosionParticles: {fileID: 6651247000163292862, guid: ecb38e0319a6ad44cbca52d7b5add7a6, type: 3}
   pushEnemy: {fileID: 6445464678705651950}
 --- !u!114 &1541631102568161651
